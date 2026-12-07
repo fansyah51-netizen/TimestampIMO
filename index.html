@@ -1,0 +1,3141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Timemark Pro KAI v7.10</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Oswald:wght@500;600;700&family=Roboto+Condensed:wght@400;600;700;800&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+
+  <style>
+    .hidden { display: none !important; }
+
+    :root {
+      --accent-main: #f59e0b;
+      --accent-sec: #ea580c;
+      --accent-soft: rgba(245, 158, 11, 0.15);
+      --accent-text: #fbbf24;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body.theme-light {
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    body.theme-light header {
+      background-color: rgba(255, 255, 255, 0.95) !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.theme-light .bg-slate-900,
+    body.theme-light .bg-slate-900\/95,
+    body.theme-light .bg-slate-900\/90 {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05) !important;
+    }
+    body.theme-light .bg-slate-950,
+    body.theme-light .bg-slate-950\/90,
+    body.theme-light .bg-slate-950\/80,
+    body.theme-light .bg-slate-950\/70 {
+      background-color: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    body.theme-light .bg-slate-800 {
+      background-color: #e2e8f0 !important;
+      border-color: #cbd5e1 !important;
+      color: #1e293b !important;
+    }
+    body.theme-light .text-white,
+    body.theme-light .text-slate-100,
+    body.theme-light .text-slate-200 {
+      color: #0f172a !important;
+    }
+    body.theme-light .text-slate-300,
+    body.theme-light .text-slate-400 {
+      color: #475569 !important;
+    }
+    body.theme-light .border-slate-800,
+    body.theme-light .border-slate-700 {
+      border-color: #cbd5e1 !important;
+    }
+    body.theme-light input[type="text"],
+    body.theme-light input[type="password"],
+    body.theme-light input[type="date"],
+    body.theme-light input[type="time"],
+    body.theme-light select,
+    body.theme-light textarea {
+      background-color: #ffffff !important;
+      border-color: #94a3b8 !important;
+      color: #0f172a !important;
+    }
+
+    .accent-bg-grad {
+      background: linear-gradient(135deg, var(--accent-main), var(--accent-sec)) !important;
+    }
+    .accent-border-active {
+      border-color: var(--accent-main) !important;
+      background-color: var(--accent-soft) !important;
+    }
+    .accent-badge {
+      background-color: var(--accent-main) !important;
+      color: #090d16 !important;
+    }
+
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+    #map { width: 100%; height: 240px; z-index: 10; border-radius: 0.75rem; }
+    .canvas-bg {
+      background-color: #070b14;
+      background-image: 
+        linear-gradient(45deg, #111827 25%, transparent 25%), 
+        linear-gradient(-45deg, #111827 25%, transparent 25%), 
+        linear-gradient(45deg, transparent 75%, #111827 75%), 
+        linear-gradient(-45deg, transparent 75%, #111827 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+    .sr-file-input {
+      width: 0.1px;
+      height: 0.1px;
+      opacity: 0;
+      overflow: hidden;
+      position: absolute;
+      z-index: -1;
+    }
+    .touch-none-drag {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- LAYAR LOGIN RAHASIA -->
+  <div id="loginOverlay" class="fixed inset-0 z-[90] bg-slate-950 flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5">
+      <div class="flex flex-col items-center text-center space-y-2">
+        <div class="w-14 h-14 rounded-2xl accent-bg-grad flex items-center justify-center shadow-lg">
+          <i class="fa-solid fa-stopwatch text-white text-2xl"></i>
+        </div>
+        <h2 class="text-lg font-extrabold text-white tracking-tight">TIMEMARK <span class="text-amber-400">PRO</span></h2>
+        <p class="text-xs text-slate-400">Masukkan kredensial akun Anda untuk melanjutkan.</p>
+      </div>
+
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1"><i class="fa-solid fa-user mr-1 text-amber-400"></i> Username</label>
+          <input type="text" id="loginUsername" required autocomplete="username" placeholder="Ketik username..." class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 text-white text-xs rounded-xl px-3.5 py-3 outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1"><i class="fa-solid fa-lock mr-1 text-amber-400"></i> Password</label>
+          <div class="relative">
+            <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Ketik password..." class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 text-white text-xs rounded-xl px-3.5 py-3 pr-10 outline-none">
+            <button type="button" onclick="toggleShowPassword('loginPassword', 'eyeIcon')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
+              <i id="eyeIcon" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input type="checkbox" id="rememberMeCheck" checked class="accent-amber-500 w-4 h-4">
+            <span>Tetap masuk di perangkat ini</span>
+          </label>
+          <span class="text-[10px] text-emerald-400 font-semibold"><i class="fa-solid fa-shield-halved"></i> SHA-256</span>
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="w-full accent-bg-grad active:scale-95 transition-all text-white font-extrabold text-xs py-3 rounded-xl shadow-lg flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span>MASUK APLIKASI</span>
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-500">
+        <span>ID Perangkat: <code id="loginDeviceIdBadge" class="font-mono-code text-slate-400">-</code></span>
+        <span id="loginIdleBadge">Auto-Logout: 30m</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GANTI PASSWORD MANDIRI -->
+  <div id="changePassModal" class="hidden fixed inset-0 z-[85] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-key text-amber-400"></i> Ganti Password Saya
+        </h3>
+        <button type="button" onclick="closeChangePassModal()" class="text-slate-400 hover:text-white text-sm px-2">✕</button>
+      </div>
+
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-[11px] text-slate-300 flex items-center justify-between">
+        <div>Akun Aktif: <b id="selfPassUsername" class="text-amber-400">-</b></div>
+        <div>Mode HP: <span id="selfPassPolicyBadge" class="font-mono-code text-[10px] bg-slate-800 px-2 py-0.5 rounded">-</span></div>
+      </div>
+
+      <form onsubmit="handleSelfChangePassword(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Password Saat Ini (Lama)</label>
+          <input type="password" id="oldSelfPassInput" required placeholder="Masukkan password lama..." class="w-full bg-slate-950 border border-slate-700 text-white text-xs rounded-xl px-3 py-2.5">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-emerald-400 mb-1">Password Baru</label>
+          <input type="password" id="newSelfPassInput" required minlength="4" placeholder="Minimal 4 karakter..." class="w-full bg-slate-950 border border-slate-700 text-white text-xs rounded-xl px-3 py-2.5">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-emerald-400 mb-1">Konfirmasi Password Baru</label>
+          <input type="password" id="confirmSelfPassInput" required minlength="4" placeholder="Ulangi password baru..." class="w-full bg-slate-950 border border-slate-700 text-white text-xs rounded-xl px-3 py-2.5">
+        </div>
+        <p class="text-[10px] text-slate-400 leading-relaxed">
+          <i class="fa-solid fa-lock text-emerald-400 mr-1"></i> Password baru Anda akan langsung dienkripsi satu arah <b>SHA-256</b> sehingga tidak dapat dilihat siapa pun (termasuk Admin).
+        </p>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+          <button type="button" onclick="closeChangePassModal()" class="bg-slate-800 text-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl">Batal</button>
+          <button type="submit" id="selfPassSubmitBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-xl">Simpan Password Baru</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PENGATURAN TEMA & WARNA APLIKASI -->
+  <div id="themeModal" class="hidden fixed inset-0 z-[85] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-palette text-amber-400"></i> Desain & Tema Aplikasi
+        </h3>
+        <button type="button" onclick="closeThemeModal()" class="text-slate-400 hover:text-white text-sm px-2">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-slate-300">Mode Tampilan Layar:</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="setAppLightMode(false)" id="btnModeDark" class="p-2.5 rounded-xl border-2 border-amber-500 bg-slate-950 text-white text-xs font-bold flex items-center justify-center gap-2">
+            <i class="fa-solid fa-moon text-amber-400"></i> Mode Gelap
+          </button>
+          <button type="button" onclick="setAppLightMode(true)" id="btnModeLight" class="p-2.5 rounded-xl border-2 border-slate-700 bg-slate-800 text-slate-200 text-xs font-bold flex items-center justify-center gap-2">
+            <i class="fa-solid fa-sun text-amber-500"></i> Mode Terang
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-slate-300">Warna Aksen Utama:</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="setAppAccentColor('amber')" class="p-2 rounded-xl border border-slate-700 bg-slate-950 text-xs font-bold flex items-center gap-2 text-white">
+            <span class="w-4 h-4 rounded-full bg-amber-500 inline-block"></span> Oranye KAI
+          </button>
+          <button type="button" onclick="setAppAccentColor('blue')" class="p-2 rounded-xl border border-slate-700 bg-slate-950 text-xs font-bold flex items-center gap-2 text-white">
+            <span class="w-4 h-4 rounded-full bg-blue-600 inline-block"></span> Biru Korporat
+          </button>
+          <button type="button" onclick="setAppAccentColor('emerald')" class="p-2 rounded-xl border border-slate-700 bg-slate-950 text-xs font-bold flex items-center gap-2 text-white">
+            <span class="w-4 h-4 rounded-full bg-emerald-500 inline-block"></span> Hijau Emerald
+          </button>
+          <button type="button" onclick="setAppAccentColor('rose')" class="p-2 rounded-xl border border-slate-700 bg-slate-950 text-xs font-bold flex items-center gap-2 text-white">
+            <span class="w-4 h-4 rounded-full bg-rose-600 inline-block"></span> Merah Tegas
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-800 flex justify-end">
+        <button type="button" onclick="closeThemeModal()" class="accent-bg-grad text-white text-xs font-bold px-4 py-2 rounded-xl">
+          Selesai
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PANEL KHUSUS ADMIN -->
+  <div id="accountModal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-xl bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-user-shield text-amber-400"></i> Panel Administrator (Enkripsi SHA-256 & Kontrol HP)
+        </h3>
+        <button type="button" onclick="closeAccountModal()" class="text-slate-400 hover:text-white text-sm px-2">✕</button>
+      </div>
+
+      <!-- PENGATURAN AUTO-LOGOUT (IDLE TIMEOUT) -->
+      <div class="bg-slate-950 border border-amber-500/30 rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-400"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Auto-Logout Otomatis (Batas Tidak Aktif)</span>
+          <span id="adminIdleStatusBadge" class="text-[10px] font-bold bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">30 Menit</span>
+        </div>
+        <div class="flex gap-2 items-center">
+          <select id="idleTimeoutSelect" onchange="saveIdleTimeoutSetting()" class="flex-1 bg-slate-900 border border-slate-700 text-white text-xs font-semibold rounded-lg px-2.5 py-2">
+            <option value="5">5 Menit (Sangat Ketat)</option>
+            <option value="15">15 Menit</option>
+            <option value="30" selected>30 Menit (Standar)</option>
+            <option value="60">1 Jam</option>
+            <option value="180">3 Jam</option>
+            <option value="480">8 Jam (1 Shift Kerja)</option>
+            <option value="0">Nonaktif (Tetap Login)</option>
+          </select>
+        </div>
+        <p class="text-[10px] text-slate-400">Jika tidak ada sentuhan/aktivitas selama durasi di atas (termasuk saat aplikasi ditutup), akun otomatis keluar dan meminta login ulang.</p>
+      </div>
+
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-emerald-400">+ Buat Akun Baru / Reset Password User</p>
+          <span class="text-[10px] text-slate-400">Password otomatis di-hash SHA-256</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input type="text" id="newAccUser" placeholder="Username" class="sm:col-span-4 bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-2.5 py-2">
+          <input type="text" id="newAccPass" placeholder="Password Baru / Reset" class="sm:col-span-4 bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-2.5 py-2">
+          <select id="newAccRole" class="sm:col-span-4 bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-2 py-2">
+            <option value="user">Role: User Biasa</option>
+            <option value="admin">Role: Admin</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+          <label class="sm:col-span-4 text-[11px] font-semibold text-slate-300">Aturan Pemakaian HP:</label>
+          <select id="newAccPolicy" class="sm:col-span-8 bg-slate-900 border border-amber-500/50 text-white text-xs font-semibold rounded-lg px-2.5 py-2">
+            <option value="multi">1. Bebas Banyak HP (Bisa dipakai bersama/regu)</option>
+            <option value="single">2. Sesi Tunggal / Gantian (Login HP baru = HP lama Logout)</option>
+            <option value="locked">3. Kunci 1 HP Permanen (Terkunci di HP pertama yang login)</option>
+          </select>
+        </div>
+        <button type="button" onclick="addOrUpdateUserAccount()" id="saveUserBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2 rounded-lg">
+          <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan / Reset Akun Pengguna
+        </button>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-slate-300">Daftar Akun & Status Perangkat:</p>
+          <button type="button" onclick="fetchUsersForAdminModal(true)" class="text-[11px] text-sky-400 hover:underline font-semibold">
+            <i class="fa-solid fa-arrows-rotate mr-1"></i> Segarkan dari Server
+          </button>
+        </div>
+        <div id="userListContainer" class="max-h-48 overflow-y-auto divide-y divide-slate-800 bg-slate-950 border border-slate-800 rounded-xl"></div>
+      </div>
+
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-sky-400"><i class="fa-solid fa-shield-halved mr-1"></i> URL Server Google Sheets (v7)</span>
+          <button type="button" onclick="togglePanel('gsheetGuideBox')" class="text-[10px] bg-slate-800 text-amber-400 px-2 py-0.5 rounded border border-slate-700 font-semibold">
+            Script Server v7
+          </button>
+        </div>
+        <div class="flex gap-1.5">
+          <input type="text" id="cloudWebhookUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-slate-900 border border-slate-700 text-white text-[11px] rounded-lg px-2.5 py-1.5">
+          <button type="button" onclick="saveCloudWebhookUrl()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+            Simpan URL
+          </button>
+        </div>
+
+        <div id="gsheetGuideBox" class="hidden pt-2 border-t border-slate-800 text-[11px] text-slate-300 space-y-2">
+          <button type="button" onclick="copyGoogleAppsScriptCode()" class="w-full bg-amber-500/20 border border-amber-500/40 text-amber-400 font-bold py-1.5 rounded-lg text-xs">
+            <i class="fa-regular fa-copy mr-1"></i> Salin Kode Google Apps Script v7
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-between items-center pt-2 border-t border-slate-800">
+        <button type="button" onclick="logoutUser()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+          <i class="fa-solid fa-power-off"></i> Logout Keluar
+        </button>
+        <button type="button" onclick="closeAccountModal()" class="bg-slate-800 text-slate-200 text-xs font-bold px-4 py-2 rounded-xl">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ZOOM & SIMPAN GAMBAR MANUAL -->
+  <div id="zoomModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-3xl flex items-center justify-between mb-2 gap-2">
+      <div class="flex items-center gap-2">
+        <span id="zoomModalBadge" class="accent-badge font-extrabold text-xs px-2.5 py-1 rounded-md">0%</span>
+        <h3 class="text-xs sm:text-sm font-bold text-white truncate">Simpan / Bagikan Foto</h3>
+      </div>
+      <div class="flex items-center gap-2">
+        <a id="zoomDirectDownloadLink" href="#" download="Timemark.jpg" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-download"></i> Unduh File
+        </a>
+        <button type="button" onclick="closeZoomModal()" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-xmark"></i> Tutup
+        </button>
+      </div>
+    </div>
+
+    <div class="w-full max-w-3xl bg-amber-500/15 border border-amber-500/40 rounded-xl px-3 py-2 mb-2.5 text-center">
+      <p class="text-[11px] sm:text-xs text-amber-200 font-medium">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i> Klik tombol hijau <b>"Unduh File"</b> di atas, atau <b>Tekan & Tahan gambar di bawah selama 2 detik</b> lalu pilih <b>"Simpan Gambar"</b>.
+      </p>
+    </div>
+
+    <div class="w-full max-w-3xl max-h-[72vh] overflow-auto rounded-2xl border border-slate-700 bg-slate-950 p-2 flex items-center justify-center">
+      <img id="zoomModalImg" src="" alt="Preview Timemark" class="max-w-full max-h-[68vh] w-auto h-auto object-contain rounded-lg shadow-2xl">
+    </div>
+  </div>
+
+  <!-- HEADER UTAMA -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-3 shadow-xl">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl accent-bg-grad flex items-center justify-center shadow-lg shrink-0">
+          <i class="fa-solid fa-stopwatch text-white text-xl"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white leading-none">
+              TIMEMARK <span class="text-amber-400">PRO</span>
+            </h1>
+            <span class="text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full">v7.10</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">GPS Otomatis & Manual + Kamera & Galeri</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" onclick="openThemeModal()" title="Ubah Tema & Warna" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold px-2.5 py-2.5 rounded-xl flex items-center gap-1.5">
+          <i class="fa-solid fa-palette text-amber-400"></i>
+          <span class="hidden md:inline">Tema</span>
+        </button>
+
+        <button type="button" onclick="openChangePassModal()" title="Ganti Password Saya" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold px-2.5 py-2.5 rounded-xl flex items-center gap-1.5">
+          <i class="fa-solid fa-key text-emerald-400"></i>
+          <span class="hidden md:inline">Password</span>
+        </button>
+
+        <button type="button" id="adminPanelBtn" onclick="openAccountModal()" class="hidden bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold px-3 py-2.5 rounded-xl flex items-center gap-1.5">
+          <i class="fa-solid fa-user-shield text-amber-400"></i>
+          <span class="hidden sm:inline">Admin</span>
+        </button>
+
+        <button type="button" onclick="logoutUser()" title="Keluar Akun" class="bg-slate-800 hover:bg-rose-600/20 border border-slate-700 text-rose-400 text-xs font-bold px-2.5 py-2.5 rounded-xl flex items-center gap-1">
+          <i class="fa-solid fa-power-off"></i>
+          <span id="activeUserBadge" class="hidden lg:inline text-[11px]">Keluar</span>
+        </button>
+
+        <button type="button" onclick="downloadAllImages()" class="accent-bg-grad active:scale-95 transition-all text-white text-xs sm:text-sm font-extrabold px-3 sm:px-3.5 py-2.5 rounded-xl shadow-lg flex items-center gap-1.5 shrink-0">
+          <i class="fa-solid fa-cloud-arrow-down"></i>
+          <span>Unduh 3 Foto</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-4 space-y-5">
+
+    <!-- PILIH 4 TEMPLATE -->
+    <section class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-lg accent-badge text-xs font-extrabold flex items-center justify-center">★</span>
+          <h2 class="text-xs sm:text-sm font-extrabold text-white uppercase tracking-wider">Pilih Desain Template Timestamp</h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <button type="button" onclick="selectTemplateCard('tpl1')" id="card_tpl1" class="text-left rounded-xl p-3 border-2 accent-border-active transition-all flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-400 uppercase">Template 1 • Garis Kuning</span>
+            <span id="badge_tpl1" class="text-[10px] accent-badge font-extrabold px-2 py-0.5 rounded-full">AKTIF</span>
+          </div>
+          <p class="text-[11px] font-bold text-white">Persis Contoh: 100% di Atas + Tanggal & Jam Sebaris</p>
+        </button>
+
+        <button type="button" onclick="selectTemplateCard('tpl2')" id="card_tpl2" class="text-left rounded-xl p-3 border-2 border-slate-800 bg-slate-950/70 transition-all flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-400 uppercase">Template 2 • Badge Putih KAI</span>
+            <span id="badge_tpl2" class="hidden text-[10px] accent-badge font-extrabold px-2 py-0.5 rounded-full">AKTIF</span>
+          </div>
+          <p class="text-[11px] font-bold text-white">Kotak Kapsul [14:37 / KAI] & Kotak Transparan</p>
+        </button>
+
+        <button type="button" onclick="selectTemplateCard('tpl3')" id="card_tpl3" class="text-left rounded-xl p-3 border-2 border-slate-800 bg-slate-950/70 transition-all flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-400 uppercase">Template 3 • Stiker KAI Atas</span>
+            <span id="badge_tpl3" class="hidden text-[10px] accent-badge font-extrabold px-2 py-0.5 rounded-full">AKTIF</span>
+          </div>
+          <p class="text-[11px] font-bold text-white">Stiker KAI Atas & Jam Tinggi + WIB</p>
+        </button>
+
+        <button type="button" onclick="selectTemplateCard('tpl4')" id="card_tpl4" class="text-left rounded-xl p-3 border-2 border-slate-800 bg-slate-950/70 transition-all flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-purple-400 uppercase">Template 4 • Polos Umum</span>
+            <span id="badge_tpl4" class="hidden text-[10px] accent-badge font-extrabold px-2 py-0.5 rounded-full">AKTIF</span>
+          </div>
+          <p class="text-[11px] font-bold text-white">Timestamp Kamera Polos (Tanggal, Jam, Koordinat & Alamat)</p>
+        </button>
+      </div>
+
+      <div id="tpl4OptionsBar" class="hidden bg-slate-950 border border-slate-700 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-bold text-purple-400"><i class="fa-solid fa-sliders mr-1"></i> Pengaturan Timestamp Polos (Template 4):</span>
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="text-xs text-slate-200 flex items-center gap-1.5">
+            <span>Perataan Teks:</span>
+            <select id="tpl4AlignInput" class="bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-2 py-1">
+              <option value="right">Kanan Bawah (Standar Kamera)</option>
+              <option value="left">Kiri Bawah</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- KARTU 1: NAMA & ASET -->
+      <section class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg accent-badge text-xs font-extrabold flex items-center justify-center">1</span>
+            <h2 class="text-xs sm:text-sm font-bold text-white uppercase">Pilih Cepat Nama Kegiatan & Aset</h2>
+          </div>
+          <button type="button" onclick="resetDefaultPresets()" class="text-[11px] text-slate-400 hover:text-amber-400 font-medium">
+            <i class="fa-solid fa-rotate-left"></i> Reset
+          </button>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800/90 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-amber-400"><i class="fa-solid fa-tag"></i> Nama Kegiatan ("Nama:")</label>
+            <button type="button" onclick="togglePanel('manageTitlePanel')" class="text-[11px] bg-slate-800 text-slate-200 border border-slate-700 px-2.5 py-1 rounded-lg font-semibold">
+              + Tambah Nama
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <div class="sm:col-span-6">
+              <select id="titlePresetSelect" onchange="onSelectTitlePreset()" class="w-full bg-slate-900 border border-slate-700 text-white text-xs rounded-xl px-3 py-2.5"></select>
+            </div>
+            <div class="sm:col-span-6">
+              <input type="text" id="activeTitleInput" class="w-full bg-slate-900 border border-slate-700 text-slate-100 text-xs rounded-xl px-3 py-2.5">
+            </div>
+          </div>
+          <div id="manageTitlePanel" class="hidden pt-2 border-t border-slate-800 space-y-2">
+            <div class="flex gap-2">
+              <input type="text" id="newTitlePresetInput" placeholder="Ketik nama kegiatan baru..." class="flex-1 bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-3 py-2">
+              <button type="button" onclick="addNewTitlePreset()" class="accent-badge font-bold text-xs px-3 py-2 rounded-lg">+ Simpan</button>
+            </div>
+            <div id="titlePresetChips" class="flex flex-wrap gap-1.5 pt-1"></div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800/90 rounded-xl p-3 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-emerald-400"><i class="fa-solid fa-train-subway"></i> Pilih Aset / Lokasi</label>
+            <button type="button" onclick="togglePanel('mapAndAssetPanel')" class="text-[11px] bg-emerald-600/20 text-emerald-400 border border-emerald-500/40 px-2.5 py-1 rounded-lg font-semibold">
+              <i class="fa-solid fa-map-location-dot"></i> Peta
+            </button>
+          </div>
+
+          <select id="assetPresetSelect" onchange="onSelectAssetPreset()" class="w-full bg-slate-900 border border-emerald-500/50 text-white text-xs font-semibold rounded-xl px-3 py-2.5"></select>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-6">
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[11px] font-semibold text-slate-400">Teks Aset / Catatan</label>
+                <select id="assetLabelPrefixInput" class="bg-slate-900 border border-slate-700 text-amber-400 text-[10px] font-bold rounded px-1.5 py-0.5">
+                  <option value="auto">Otomatis</option>
+                  <option value="Aset">Selalu "Aset:"</option>
+                  <option value="Catatan">Selalu "Catatan:"</option>
+                </select>
+              </div>
+              <input type="text" id="activeAssetNameInput" class="w-full bg-slate-900 border border-slate-700 text-white text-xs font-semibold rounded-xl px-3 py-2">
+            </div>
+            <div class="sm:col-span-6">
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <label class="text-[11px] font-semibold text-slate-400">Koordinat / GPS</label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="getCurrentGPS()" id="gpsQuickBtn" class="text-[10px] text-sky-400 hover:underline font-semibold" title="Ambil posisi GPS sekali (lalu bisa edit manual)">
+                    <i class="fa-solid fa-location-crosshairs"></i> GPS HP
+                  </button>
+                  <button type="button" onclick="toggleLiveGPSFollow()" id="liveGpsBtn" class="text-[10px] bg-slate-800 border border-slate-700 text-emerald-400 px-1.5 py-0.5 rounded font-bold" title="Ikuti posisi HP terkini secara otomatis">
+                    <i class="fa-solid fa-satellite-dish"></i> Ikuti: OFF
+                  </button>
+                </div>
+              </div>
+              <input type="text" id="activeCoordInput" placeholder="Contoh: 8.140150°S, 114.397023°E atau -8.14015, 114.39702" class="w-full font-mono-code bg-slate-900 border border-slate-700 text-emerald-400 text-xs rounded-xl px-3 py-2">
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-semibold text-slate-400">Alamat Lengkap Aset (Bisa Manual / Otomatis GPS)</label>
+              <span id="gpsModeIndicator" class="text-[10px] text-slate-400 font-semibold">Mode: Manual / Preset</span>
+            </div>
+            <textarea id="activeAddressInput" rows="2" class="w-full bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl p-2.5"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" onclick="saveCurrentAsNewAsset()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5">
+              <i class="fa-solid fa-floppy-disk"></i> Simpan Sebagai Aset Baru
+            </button>
+            <button type="button" onclick="deleteSelectedAsset()" class="text-xs text-rose-400 font-medium px-2 py-1">
+              <i class="fa-solid fa-trash-can"></i> Hapus Aset
+            </button>
+          </div>
+
+          <div id="mapAndAssetPanel" class="hidden pt-3 border-t border-slate-800 space-y-2">
+            <div class="flex gap-2">
+              <input type="text" id="mapSearchInput" placeholder="Cari stasiun / lokasi..." class="flex-1 bg-slate-900 border border-slate-700 text-white text-xs rounded-xl px-3 py-2">
+              <button type="button" onclick="searchMapLocation()" id="mapSearchBtn" class="bg-blue-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl">Cari</button>
+            </div>
+            <div id="mapSearchResults" class="hidden bg-slate-900 border border-slate-700 rounded-xl max-h-40 overflow-y-auto divide-y divide-slate-800"></div>
+            <div class="rounded-xl overflow-hidden border border-slate-700"><div id="map"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KARTU 2: WAKTU & PENGATURAN LOGO FLEKSIBEL -->
+      <section class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col justify-between gap-4">
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg accent-badge text-xs font-extrabold flex items-center justify-center">2</span>
+              <h2 class="text-xs sm:text-sm font-bold text-white uppercase">Tanggal, Jam & Posisi Logo</h2>
+            </div>
+            <button type="button" onclick="setTodayDate()" class="text-[11px] text-amber-400 font-semibold">Hari Ini</button>
+          </div>
+
+          <div class="grid grid-cols-12 gap-2">
+            <div class="col-span-7">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Tanggal</label>
+              <input type="date" id="dateInput" class="w-full bg-slate-950 border border-slate-700 text-white text-xs font-semibold rounded-xl px-3 py-2">
+            </div>
+            <div class="col-span-5">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Zona Waktu</label>
+              <select id="tzInput" class="w-full bg-slate-950 border border-slate-700 text-white text-xs font-semibold rounded-xl px-3 py-2">
+                <option value="WIB">WIB</option>
+                <option value="WITA">WITA</option>
+                <option value="WIT">WIT</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-200">Jam Foto (0%, 50%, 100%)</span>
+              <div class="flex gap-1">
+                <button type="button" onclick="autoStepTimes(15)" class="text-[10px] bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded font-semibold">+15m</button>
+                <button type="button" onclick="autoStepTimes(30)" class="text-[10px] bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded font-semibold">+30m</button>
+                <button type="button" onclick="syncAllTimes()" class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-semibold">Samakan</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-center">
+                <span class="block text-[10px] font-extrabold text-rose-400 mb-1">0%</span>
+                <input type="time" id="time0Input" value="14:20" class="w-full bg-slate-950 border border-slate-700 text-white font-mono-code text-xs font-bold rounded px-1 py-1 text-center">
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-center">
+                <span class="block text-[10px] font-extrabold text-amber-400 mb-1">50%</span>
+                <input type="time" id="time50Input" value="14:37" class="w-full bg-slate-950 border border-slate-700 text-white font-mono-code text-xs font-bold rounded px-1 py-1 text-center">
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-center">
+                <span class="block text-[10px] font-extrabold text-emerald-400 mb-1">100%</span>
+                <input type="time" id="time100Input" value="14:55" class="w-full bg-slate-950 border border-slate-700 text-white font-mono-code text-xs font-bold rounded px-1 py-1 text-center">
+              </div>
+            </div>
+          </div>
+
+          <!-- PENGATURAN LOGO -->
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-sky-400"><i class="fa-solid fa-arrows-up-down-left-right mr-1"></i> Logo & Posisi Logo</span>
+              <label class="inline-flex items-center cursor-pointer gap-2">
+                <span id="logoStatusBadge" class="text-[10px] font-extrabold bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full">AKTIF</span>
+                <input type="checkbox" id="logoEnabledInput" checked class="accent-emerald-500 w-4 h-4" onchange="onToggleLogoEnabled()">
+              </label>
+            </div>
+
+            <div id="logoCustomizationBox" class="space-y-2.5 pt-1 border-t border-slate-800">
+              <div class="flex items-center gap-2.5">
+                <div class="w-16 h-10 rounded bg-white border border-slate-300 flex items-center justify-center p-1 shrink-0">
+                  <canvas id="logoPreviewCanvas" width="160" height="72" class="max-w-full max-h-full object-contain"></canvas>
+                </div>
+                <div class="flex flex-wrap gap-1.5 items-center">
+                  <input type="file" id="customLogoFileInput" accept="image/*" class="sr-file-input" onchange="handleCustomLogoUpload(event)">
+                  <label for="customLogoFileInput" class="cursor-pointer bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-[11px] font-bold px-3 py-2 rounded-lg shadow inline-flex items-center">
+                    <i class="fa-solid fa-upload mr-1"></i> Ganti Logo
+                  </label>
+                  <button type="button" id="resetLogoBtn" onclick="resetToDefaultLogo()" class="hidden bg-slate-800 text-rose-400 border border-slate-700 text-[11px] font-semibold px-2.5 py-2 rounded-lg">
+                    Reset KAI
+                  </button>
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex items-center justify-between">
+                  <label class="text-[11px] font-semibold text-slate-300">Pilih Posisi Logo:</label>
+                  <button type="button" id="dragModeToggleBtn" onclick="toggleLogoDragMode()" class="text-[10px] bg-slate-800 border border-slate-700 text-amber-400 px-2 py-0.5 rounded font-bold">
+                    <i class="fa-solid fa-hand-pointer mr-1"></i> Geser di Foto: OFF
+                  </button>
+                </div>
+                <select id="logoPositionPresetInput" onchange="onLogoPositionPresetChange()" class="w-full bg-slate-900 border border-sky-500/50 text-white text-xs font-semibold rounded-lg px-2.5 py-2">
+                  <option value="template">Mengikuti Desain Template (Otomatis)</option>
+                  <option value="top-left">Pojok Kiri Atas</option>
+                  <option value="top-center">Tengah Atas</option>
+                  <option value="top-right">Pojok Kanan Atas</option>
+                  <option value="above-text">Kiri Bawah (Di Atas Teks Timestamp)</option>
+                  <option value="bottom-right">Pojok Kanan Bawah</option>
+                  <option value="custom">Bebas / Geser Manual (Slider & Drag di Foto)</option>
+                </select>
+              </div>
+
+              <div id="manualLogoPosPanel" class="hidden bg-slate-900/90 border border-amber-500/40 rounded-lg p-2.5 space-y-2">
+                <p class="text-[10px] text-amber-400 font-semibold leading-relaxed">
+                  <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Geser slider X/Y di bawah atau sentuh & geser langsung pada foto pratinjau!
+                </p>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <div class="flex justify-between text-[10px] text-slate-300"><span>Kiri-Kanan (X)</span><span id="logoPosXLabel">5%</span></div>
+                    <input type="range" id="logoPosXInput" min="1" max="90" step="1" value="5" class="w-full accent-amber-500" oninput="onManualSliderMove()">
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[10px] text-slate-300"><span>Atas-Bawah (Y)</span><span id="logoPosYLabel">5%</span></div>
+                    <input type="range" id="logoPosYInput" min="1" max="90" step="1" value="5" class="w-full accent-amber-500" oninput="onManualSliderMove()">
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1">
+                  <div class="flex justify-between text-[10px] text-slate-300"><span>Ukuran Logo</span><span id="logoScaleValueLabel">100%</span></div>
+                  <input type="range" id="logoScaleInput" min="60" max="140" step="5" value="100" class="w-full accent-amber-500" oninput="onLogoScaleChange()">
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 flex flex-col justify-center gap-1">
+                  <label class="flex items-center gap-1.5 text-[10px] text-slate-200"><input type="checkbox" id="logoWhiteBgInput" checked class="accent-amber-500"> Kotak Latar Putih</label>
+                  <label class="flex items-center gap-1.5 text-[10px] text-slate-200"><input type="checkbox" id="logoOnTpl1Input" class="accent-amber-500"> Tampil di Tpl 1 & 4</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KODE VERIFIKASI & OPSI TEKS -->
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-400">Kode Verifikasi & Opsi</span>
+              <div class="flex items-center gap-2">
+                <button type="button" id="randomCodeBtn" onclick="regenerateAllCodes()" class="text-[10px] bg-slate-800 text-amber-400 px-2 py-0.5 rounded font-semibold">Acak</button>
+                <span id="verifyStatusBadge" class="text-[10px] font-extrabold bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full">AKTIF</span>
+                <input type="checkbox" id="verifyEnabledInput" checked class="accent-emerald-500 w-4 h-4" onchange="onToggleVerifyEnabled()">
+              </div>
+            </div>
+            <div id="verifyCodesContainer" class="grid grid-cols-3 gap-1.5 transition-opacity">
+              <input type="text" id="code0Input" value="GNEY4KXRYX2MRD" class="w-full font-mono-code bg-slate-900 border border-slate-700 text-slate-200 text-[10px] rounded px-1.5 py-1">
+              <input type="text" id="code50Input" value="KL982MNBVCXZ12" class="w-full font-mono-code bg-slate-900 border border-slate-700 text-slate-200 text-[10px] rounded px-1.5 py-1">
+              <input type="text" id="code100Input" value="HX1M24NCRRYWN6" class="w-full font-mono-code bg-slate-900 border border-slate-700 text-slate-200 text-[10px] rounded px-1.5 py-1">
+            </div>
+            <input type="hidden" id="templateStyleInput" value="tpl1">
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <select id="fontSizePresetInput" class="w-full bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-2 py-1.5">
+                <option value="0.85">Teks Kecil (85%)</option>
+                <option value="1.0" selected>Teks Standar (100%)</option>
+                <option value="1.15">Teks Besar (115%)</option>
+              </select>
+              <select id="showPctOnAllInput" class="w-full bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-2 py-1.5">
+                <option value="auto">0%/50%/100% (Tpl 1)</option>
+                <option value="always">Tampil di Semua Tpl</option>
+                <option value="hide">Sembunyikan %</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap justify-between gap-2 pt-1">
+              <label class="flex items-center gap-1.5 text-[11px] text-slate-300"><input type="checkbox" id="topBrandEnabledInput" checked class="accent-amber-500"> Pojok "Timemark"</label>
+              <label class="flex items-center gap-1.5 text-[11px] text-slate-300"><input type="checkbox" id="coordOnTpl3Input" class="accent-amber-500"> Koordinat Tpl 3</label>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Banner Info Mode Geser Logo -->
+    <div id="dragInfoBanner" class="hidden bg-amber-500/20 border border-amber-500 text-amber-300 rounded-xl px-4 py-2.5 text-xs font-bold flex items-center justify-between">
+      <span><i class="fa-solid fa-hand-pointer mr-1.5"></i> Mode Geser Logo Aktif: Sentuh & geser langsung pada salah satu foto di bawah untuk memindahkan posisi logo!</span>
+      <button type="button" onclick="toggleLogoDragMode()" class="accent-badge px-3 py-1 rounded-lg text-xs font-extrabold">Selesai Geser</button>
+    </div>
+
+    <!-- 3 SLOT FOTO (KAMERA LANGSUNG + GALERI/FILE) -->
+    <section class="space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- 0% -->
+        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 shadow-xl flex flex-col justify-between gap-3">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="bg-rose-500 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg">FOTO 0%</span>
+              <span id="resBadge0" class="text-[10px] font-mono-code text-slate-400">960×960</span>
+            </div>
+
+            <input type="file" id="fileInput0" accept="image/*" class="sr-file-input" onchange="handlePhotoUpload(0, event)">
+            <input type="file" id="cameraInput0" accept="image/*" capture="environment" class="sr-file-input" onchange="handlePhotoUpload(0, event)">
+
+            <div class="grid grid-cols-2 gap-2">
+              <label for="cameraInput0" class="cursor-pointer w-full bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 text-amber-300 border border-amber-500/40 font-bold text-xs py-2.5 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all">
+                <i class="fa-solid fa-camera"></i>
+                <span>Kamera 0%</span>
+              </label>
+              <label for="fileInput0" class="cursor-pointer w-full bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 font-bold text-xs py-2.5 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all">
+                <i class="fa-solid fa-images"></i>
+                <span>Galeri 0%</span>
+              </label>
+            </div>
+
+            <div onclick="handleCanvasContainerClick(0)" class="canvas-bg rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center min-h-[200px] cursor-pointer relative">
+              <canvas id="canvas0" class="max-w-full max-h-[260px] w-auto h-auto object-contain block"></canvas>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="downloadSingleImage(0)" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-download"></i> Unduh 0%
+            </button>
+            <button type="button" onclick="shareOrOpenImage(0)" class="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 font-bold text-xs py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-share-nodes"></i> Simpan / Buka
+            </button>
+          </div>
+        </div>
+
+        <!-- 50% -->
+        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 shadow-xl flex flex-col justify-between gap-3">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="bg-amber-500 text-slate-950 text-xs font-extrabold px-2.5 py-1 rounded-lg">FOTO 50%</span>
+              <span id="resBadge50" class="text-[10px] font-mono-code text-slate-400">960×960</span>
+            </div>
+
+            <input type="file" id="fileInput50" accept="image/*" class="sr-file-input" onchange="handlePhotoUpload(50, event)">
+            <input type="file" id="cameraInput50" accept="image/*" capture="environment" class="sr-file-input" onchange="handlePhotoUpload(50, event)">
+
+            <div class="grid grid-cols-2 gap-2">
+              <label for="cameraInput50" class="cursor-pointer w-full bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 text-amber-300 border border-amber-500/40 font-bold text-xs py-2.5 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all">
+                <i class="fa-solid fa-camera"></i>
+                <span>Kamera 50%</span>
+              </label>
+              <label for="fileInput50" class="cursor-pointer w-full bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 font-bold text-xs py-2.5 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all">
+                <i class="fa-solid fa-images"></i>
+                <span>Galeri 50%</span>
+              </label>
+            </div>
+
+            <div onclick="handleCanvasContainerClick(50)" class="canvas-bg rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center min-h-[200px] cursor-pointer relative">
+              <canvas id="canvas50" class="max-w-full max-h-[260px] w-auto h-auto object-contain block"></canvas>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="downloadSingleImage(50)" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-download"></i> Unduh 50%
+            </button>
+            <button type="button" onclick="shareOrOpenImage(50)" class="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 font-bold text-xs py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-share-nodes"></i> Simpan / Buka
+            </button>
+          </div>
+        </div>
+
+        <!-- 100% -->
+        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 shadow-xl flex flex-col justify-between gap-3">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="bg-emerald-500 text-slate-950 text-xs font-extrabold px-2.5 py-1 rounded-lg">FOTO 100%</span>
+              <span id="resBadge100" class="text-[10px] font-mono-code text-slate-400">960×960</span>
+            </div>
+
+            <input type="file" id="fileInput100" accept="image/*" class="sr-file-input" onchange="handlePhotoUpload(100, event)">
+            <input type="file" id="cameraInput100" accept="image/*" capture="environment" class="sr-file-input" onchange="handlePhotoUpload(100, event)">
+
+            <div class="grid grid-cols-2 gap-2">
+              <label for="cameraInput100" class="cursor-pointer w-full bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 text-amber-300 border border-amber-500/40 font-bold text-xs py-2.5 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all">
+                <i class="fa-solid fa-camera"></i>
+                <span>Kamera 100%</span>
+              </label>
+              <label for="fileInput100" class="cursor-pointer w-full bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 font-bold text-xs py-2.5 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all">
+                <i class="fa-solid fa-images"></i>
+                <span>Galeri 100%</span>
+              </label>
+            </div>
+
+            <div onclick="handleCanvasContainerClick(100)" class="canvas-bg rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center min-h-[200px] cursor-pointer relative">
+              <canvas id="canvas100" class="max-w-full max-h-[260px] w-auto h-auto object-contain block"></canvas>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="downloadSingleImage(100)" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-download"></i> Unduh 100%
+            </button>
+            <button type="button" onclick="shareOrOpenImage(100)" class="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 font-bold text-xs py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-share-nodes"></i> Simpan / Buka
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY_TITLES = 'timemark_kai_titles_v7';
+    const STORAGE_KEY_ASSETS = 'timemark_kai_assets_v7';
+    const STORAGE_KEY_CUSTOM_LOGO = 'timemark_custom_logo_v2';
+    const STORAGE_KEY_USERS = 'timemark_kai_users_v7';
+    const STORAGE_KEY_SESSION = 'timemark_kai_session_v7';
+    const STORAGE_KEY_CLOUD_URL = 'timemark_kai_cloud_url_v7';
+    const STORAGE_KEY_THEME = 'timemark_kai_theme_v7';
+    const STORAGE_KEY_DEVICE_ID = 'timemark_kai_device_id_v7';
+    const STORAGE_KEY_IDLE_MIN = 'timemark_kai_idle_min_v7';
+    const STORAGE_KEY_LAST_ACTIVE = 'timemark_kai_last_active_v7';
+
+    // TEMPEL URL WEB APP GOOGLE SCRIPT ANDA DI SINI:
+    const DEFAULT_CLOUD_WEBHOOK_URL = "";
+
+    // BATAS WAKTU AUTO-LOGOUT BAWAAN (DALAM MENIT; 0 = NONAKTIF)
+    const DEFAULT_IDLE_TIMEOUT_MINUTES = 30;
+
+    function sha256Hex(ascii) {
+      function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
+      var mathPow = Math.pow, maxWord = mathPow(2, 32), lengthProperty = 'length', i, j, result = '';
+      var words = [], asciiBitLength = ascii[lengthProperty] * 8;
+      var hash = sha256Hex.h = sha256Hex.h || [];
+      var k = sha256Hex.k = sha256Hex.k || [];
+      var primeCounter = k[lengthProperty], isComposite = {};
+      for (var candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, .5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      ascii += '\x80';
+      while (ascii[lengthProperty] % 64 - 56) ascii += '\x00';
+      for (i = 0; i < ascii[lengthProperty]; i++) {
+        j = ascii.charCodeAt(i);
+        if (j >> 8) return '';
+        words[i >> 2] |= j << ((3 - i) % 4) * 8;
+      }
+      words[words[lengthProperty]] = ((asciiBitLength / maxWord) | 0);
+      words[words[lengthProperty]] = (asciiBitLength);
+      for (j = 0; j < words[lengthProperty];) {
+        var w = words.slice(j, j += 16), oldHash = hash;
+        hash = hash.slice(0, 8);
+        for (i = 0; i < 64; i++) {
+          var i2 = i + j, w15 = w[i - 15], w2 = w[i - 2];
+          var a = hash[0], e = hash[4];
+          var temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+          var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash = [(temp1 + temp2) | 0].concat(hash);
+          hash[4] = (hash[4] + temp1) | 0;
+        }
+        for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      for (i = 0; i < 8; i++) {
+        for (j = 3; j + 1; j--) {
+          var b = (hash[i] >> (j * 8)) & 255;
+          result += ((b < 16) ? 0 : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    const DEFAULT_USERS = [
+      { username: 'admin', passHash: sha256Hex('kai123'), role: 'admin', devicePolicy: 'multi', boundDeviceId: '', activeSessionToken: '' },
+      { username: 'teknisi', passHash: sha256Hex('123456'), role: 'user', devicePolicy: 'single', boundDeviceId: '', activeSessionToken: '' }
+    ];
+
+    let registeredUsers = [];
+    let currentLoggedInUser = null;
+    let currentDeviceId = '';
+    let cloudWebhookUrl = DEFAULT_CLOUD_WEBHOOK_URL;
+    let sessionWatchInterval = null;
+
+    let idleTimeoutMinutes = DEFAULT_IDLE_TIMEOUT_MINUTES;
+    let idleCheckInterval = null;
+    let lastActivityWriteMs = 0;
+
+    let customLogoImage = null;
+    let isCustomLogoLoaded = false;
+    let isLogoDragMode = false;
+    let isDraggingLogoNow = false;
+
+    const DEFAULT_TITLES = [
+      "Perawatan Radio Lokomotif Harian",
+      "Perawatan WS 3 Bulanan",
+      "Perawatan PTDS 1 Bulanan",
+      "Perawatan 3 Bulanan",
+      "Pemeliharaan Rutin Perangkat",
+      "Penyerahan Dana / Operasional"
+    ];
+
+    const DEFAULT_ASSETS = [
+      {
+        id: "aset-0",
+        name: "Radio Lokomotif KA 160 Wijaya Kusuma CC 2061344",
+        coord: "6.364128°S, 107.365002°E",
+        lat: -6.364128,
+        lng: 107.365002,
+        address: "Cibalongsari, Kec. Klari, Karawang, Jawa Barat 41371"
+      },
+      {
+        id: "aset-1",
+        name: "Radio Lokomotif KA 148 Blambangan Express CC 2018346",
+        coord: "8.140150°S, 114.397023°E",
+        lat: -8.140150,
+        lng: 114.397023,
+        address: "No.18, Jalan Argo Wilis Jl. Argo Wilis No.18, Lkr. Kp. Baru, Bulusan, Kec. Kalipuro, Kabupaten Banyuwangi, Jawa Timur 68455"
+      }
+    ];
+
+    let savedTitles = [];
+    let savedAssets = [];
+    const slotImages = { 0: new Image(), 50: new Image(), 100: new Image() };
+    const slotLoaded = { 0: false, 50: false, 100: false };
+    let map = null, marker = null, currentLat = -6.364128, currentLng = 107.365002;
+
+    // Status GPS Otomatis & Manual
+    let gpsWatchId = null;
+    let lastGeocodedLat = null;
+    let lastGeocodedLng = null;
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colors = type === 'success' ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100' : (type === 'error' ? 'bg-rose-950/95 border-rose-500/50 text-rose-100' : 'bg-slate-900 border-slate-700 text-white');
+      toast.className = `${colors} border px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 transition-all duration-300`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => { toast.remove(); }, 3500);
+    }
+
+    function getOrCreateDeviceId() {
+      try {
+        let devId = localStorage.getItem(STORAGE_KEY_DEVICE_ID);
+        if (!devId) {
+          const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+          const timePart = Date.now().toString(36).slice(-4).toUpperCase();
+          devId = `HP-${rand}${timePart}`;
+          localStorage.setItem(STORAGE_KEY_DEVICE_ID, devId);
+        }
+        return devId;
+      } catch (e) {
+        return 'HP-WEB001';
+      }
+    }
+
+    // ==========================================
+    // SISTEM AUTO-LOGOUT (IDLE TIMEOUT)
+    // ==========================================
+    function formatIdleDurationText(mins) {
+      if (!mins || mins <= 0) return 'Nonaktif';
+      if (mins < 60) return `${mins} Menit`;
+      const hrs = mins / 60;
+      return `${hrs} Jam`;
+    }
+
+    function updateIdleBadgesUI() {
+      const text = formatIdleDurationText(idleTimeoutMinutes);
+      const adminBadge = document.getElementById('adminIdleStatusBadge');
+      const loginBadge = document.getElementById('loginIdleBadge');
+      const selectEl = document.getElementById('idleTimeoutSelect');
+      if (adminBadge) adminBadge.textContent = text;
+      if (loginBadge) loginBadge.textContent = idleTimeoutMinutes > 0 ? `Auto-Logout: ${text}` : 'v7.10 Enterprise';
+      if (selectEl) selectEl.value = String(idleTimeoutMinutes);
+    }
+
+    function initIdleSettings() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_IDLE_MIN);
+        if (saved !== null && !isNaN(parseInt(saved, 10))) {
+          idleTimeoutMinutes = parseInt(saved, 10);
+        } else {
+          idleTimeoutMinutes = DEFAULT_IDLE_TIMEOUT_MINUTES;
+        }
+      } catch (e) {
+        idleTimeoutMinutes = DEFAULT_IDLE_TIMEOUT_MINUTES;
+      }
+      updateIdleBadgesUI();
+    }
+
+    function saveIdleTimeoutSetting() {
+      const val = parseInt(document.getElementById('idleTimeoutSelect').value, 10);
+      idleTimeoutMinutes = isNaN(val) ? DEFAULT_IDLE_TIMEOUT_MINUTES : val;
+      try { localStorage.setItem(STORAGE_KEY_IDLE_MIN, String(idleTimeoutMinutes)); } catch (e) {}
+      recordUserActivity(true);
+      updateIdleBadgesUI();
+      showToast(
+        idleTimeoutMinutes > 0
+          ? `Auto-Logout diatur ke ${formatIdleDurationText(idleTimeoutMinutes)}.`
+          : 'Auto-Logout dinonaktifkan.',
+        'success'
+      );
+    }
+
+    function recordUserActivity(force = false) {
+      if (!currentLoggedInUser) return;
+      const now = Date.now();
+      if (!force && (now - lastActivityWriteMs) < 3000) return;
+      lastActivityWriteMs = now;
+      try { localStorage.setItem(STORAGE_KEY_LAST_ACTIVE, String(now)); } catch (e) {}
+    }
+
+    function isStoredSessionIdleExpired() {
+      if (!idleTimeoutMinutes || idleTimeoutMinutes <= 0) return false;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_LAST_ACTIVE);
+        if (!raw) return false;
+        const lastMs = parseInt(raw, 10);
+        if (isNaN(lastMs)) return false;
+        return (Date.now() - lastMs) >= (idleTimeoutMinutes * 60 * 1000);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function checkIdleExpiration() {
+      if (!currentLoggedInUser || !idleTimeoutMinutes || idleTimeoutMinutes <= 0) return false;
+      if (isStoredSessionIdleExpired()) {
+        const label = formatIdleDurationText(idleTimeoutMinutes);
+        logoutUser(`Sesi berakhir otomatis karena tidak ada aktivitas selama ${label}.`);
+        return true;
+      }
+      return false;
+    }
+
+    function setupIdleActivityListeners() {
+      ['pointerdown', 'keydown', 'scroll', 'input', 'touchstart'].forEach(evtName => {
+        window.addEventListener(evtName, () => {
+          if (!currentLoggedInUser) return;
+          if (checkIdleExpiration()) return;
+          recordUserActivity(false);
+        }, { passive: true });
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkIdleExpiration();
+        }
+      });
+
+      window.addEventListener('focus', () => {
+        checkIdleExpiration();
+      });
+    }
+
+    // ==========================================
+    // TEMA & AKSEN WARNA
+    // ==========================================
+    let appThemeConfig = { lightMode: false, accent: 'amber' };
+    const ACCENT_PALETTES = {
+      amber: { main: '#f59e0b', sec: '#ea580c', soft: 'rgba(245, 158, 11, 0.15)' },
+      blue: { main: '#2563eb', sec: '#1d4ed8', soft: 'rgba(37, 99, 235, 0.15)' },
+      emerald: { main: '#10b981', sec: '#059669', soft: 'rgba(16, 185, 129, 0.15)' },
+      rose: { main: '#e11d48', sec: '#be123c', soft: 'rgba(225, 29, 72, 0.15)' }
+    };
+
+    function initAppTheme() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_THEME);
+        if (saved) appThemeConfig = JSON.parse(saved);
+      } catch (e) {}
+      applyThemeToDOM();
+    }
+
+    function applyThemeToDOM() {
+      if (appThemeConfig.lightMode) document.body.classList.add('theme-light');
+      else document.body.classList.remove('theme-light');
+
+      const pal = ACCENT_PALETTES[appThemeConfig.accent] || ACCENT_PALETTES.amber;
+      document.documentElement.style.setProperty('--accent-main', pal.main);
+      document.documentElement.style.setProperty('--accent-sec', pal.sec);
+      document.documentElement.style.setProperty('--accent-soft', pal.soft);
+
+      const btnDark = document.getElementById('btnModeDark');
+      const btnLight = document.getElementById('btnModeLight');
+      if (btnDark && btnLight) {
+        if (appThemeConfig.lightMode) {
+          btnLight.className = 'p-2.5 rounded-xl border-2 accent-border-active text-xs font-bold flex items-center justify-center gap-2';
+          btnDark.className = 'p-2.5 rounded-xl border border-slate-700 bg-slate-800 text-xs font-bold flex items-center justify-center gap-2';
+        } else {
+          btnDark.className = 'p-2.5 rounded-xl border-2 accent-border-active text-xs font-bold flex items-center justify-center gap-2';
+          btnLight.className = 'p-2.5 rounded-xl border border-slate-700 bg-slate-800 text-xs font-bold flex items-center justify-center gap-2';
+        }
+      }
+    }
+
+    function setAppLightMode(isLight) {
+      appThemeConfig.lightMode = isLight;
+      try { localStorage.setItem(STORAGE_KEY_THEME, JSON.stringify(appThemeConfig)); } catch (e) {}
+      applyThemeToDOM();
+    }
+
+    function setAppAccentColor(colorKey) {
+      appThemeConfig.accent = colorKey;
+      try { localStorage.setItem(STORAGE_KEY_THEME, JSON.stringify(appThemeConfig)); } catch (e) {}
+      applyThemeToDOM();
+    }
+
+    function openThemeModal() { document.getElementById('themeModal').classList.remove('hidden'); }
+    function closeThemeModal() { document.getElementById('themeModal').classList.add('hidden'); }
+
+    function formatPolicyLabel(policy) {
+      if (policy === 'locked') return 'Kunci 1 HP';
+      if (policy === 'single') return '1 Sesi (Gantian)';
+      return 'Bebas Banyak HP';
+    }
+
+    async function initAuthSystem() {
+      currentDeviceId = getOrCreateDeviceId();
+      const devBadge = document.getElementById('loginDeviceIdBadge');
+      if (devBadge) devBadge.textContent = currentDeviceId;
+
+      try {
+        const savedUrl = localStorage.getItem(STORAGE_KEY_CLOUD_URL);
+        if (savedUrl) cloudWebhookUrl = savedUrl;
+        document.getElementById('cloudWebhookUrlInput').value = cloudWebhookUrl;
+      } catch (e) {}
+
+      try {
+        const rawUsers = localStorage.getItem(STORAGE_KEY_USERS);
+        registeredUsers = rawUsers ? JSON.parse(rawUsers) : JSON.parse(JSON.stringify(DEFAULT_USERS));
+      } catch (e) {
+        registeredUsers = JSON.parse(JSON.stringify(DEFAULT_USERS));
+      }
+
+      try {
+        const rawSession = localStorage.getItem(STORAGE_KEY_SESSION) || sessionStorage.getItem(STORAGE_KEY_SESSION);
+        if (rawSession) {
+          if (isStoredSessionIdleExpired()) {
+            localStorage.removeItem(STORAGE_KEY_SESSION);
+            sessionStorage.removeItem(STORAGE_KEY_SESSION);
+            localStorage.removeItem(STORAGE_KEY_LAST_ACTIVE);
+            showToast(`Sesi sebelumnya berakhir otomatis karena tidak aktif lebih dari ${formatIdleDurationText(idleTimeoutMinutes)}.`, 'info');
+            return;
+          }
+
+          const sessionObj = JSON.parse(rawSession);
+          if (cloudWebhookUrl) {
+            const res = await callSecureCloudServer({
+              action: 'verifySession',
+              username: sessionObj.username,
+              passHash: sessionObj.passHash,
+              deviceId: currentDeviceId,
+              sessionToken: sessionObj.sessionToken || ''
+            });
+            if (res && res.status === 'ok') applyLoggedInState(sessionObj);
+            else if (res && res.status === 'error') logoutUser(res.message || 'Sesi berakhir.');
+            else applyLoggedInState(sessionObj);
+          } else {
+            applyLoggedInState(sessionObj);
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function callSecureCloudServer(payload) {
+      if (!cloudWebhookUrl) return null;
+      try {
+        const response = await fetch(cloudWebhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return await response.json();
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function applyLoggedInState(userObj) {
+      currentLoggedInUser = userObj;
+      document.getElementById('loginOverlay').classList.add('hidden');
+      document.getElementById('activeUserBadge').textContent = userObj.username;
+
+      recordUserActivity(true);
+      if (idleCheckInterval) clearInterval(idleCheckInterval);
+      idleCheckInterval = setInterval(checkIdleExpiration, 10000);
+
+      const adminBtn = document.getElementById('adminPanelBtn');
+      if (userObj.role === 'admin') adminBtn.classList.remove('hidden');
+      else adminBtn.classList.add('hidden');
+
+      if (sessionWatchInterval) clearInterval(sessionWatchInterval);
+      if (cloudWebhookUrl) {
+        sessionWatchInterval = setInterval(async () => {
+          if (!currentLoggedInUser || !cloudWebhookUrl) return;
+          const check = await callSecureCloudServer({
+            action: 'verifySession',
+            username: currentLoggedInUser.username,
+            passHash: currentLoggedInUser.passHash,
+            deviceId: currentDeviceId,
+            sessionToken: currentLoggedInUser.sessionToken || ''
+          });
+          if (check && check.status === 'error') {
+            logoutUser(check.message || 'Akun Anda baru saja login di perangkat lain.');
+          }
+        }, 45000);
+      }
+    }
+
+    function toggleShowPassword(inputId, iconId) {
+      const passInput = document.getElementById(inputId);
+      const eyeIcon = document.getElementById(iconId);
+      if (passInput.type === 'password') {
+        passInput.type = 'text';
+        eyeIcon.className = 'fa-solid fa-eye-slash';
+      } else {
+        passInput.type = 'password';
+        eyeIcon.className = 'fa-solid fa-eye';
+      }
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUsername').value.trim();
+      const p = document.getElementById('loginPassword').value.trim();
+      const remember = document.getElementById('rememberMeCheck').checked;
+      const btn = document.getElementById('loginSubmitBtn');
+
+      const hashedInput = sha256Hex(p);
+      const newSessionToken = 'SES-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+
+      if (cloudWebhookUrl) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> MEMVERIFIKASI...';
+        const serverRes = await callSecureCloudServer({
+          action: 'login',
+          username: u,
+          passHash: hashedInput,
+          deviceId: currentDeviceId,
+          sessionToken: newSessionToken
+        });
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> <span>MASUK APLIKASI</span>';
+
+        if (serverRes && serverRes.status === 'ok') {
+          const sessionData = {
+            username: serverRes.username,
+            role: serverRes.role || 'user',
+            devicePolicy: serverRes.devicePolicy || 'multi',
+            passHash: hashedInput,
+            sessionToken: serverRes.sessionToken || newSessionToken
+          };
+          applyLoggedInState(sessionData);
+          try {
+            if (remember) localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(sessionData));
+            else sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(sessionData));
+          } catch (err) {}
+          showToast(`Selamat datang, ${serverRes.username}!`, 'success');
+          return;
+        } else if (serverRes && serverRes.status === 'error') {
+          showToast(serverRes.message || 'Login ditolak!', 'error');
+          return;
+        }
+      }
+
+      const found = registeredUsers.find(acc => acc.username.toLowerCase() === u.toLowerCase() && acc.passHash === hashedInput);
+      if (!found) {
+        showToast('Username atau Password salah!', 'error');
+        return;
+      }
+
+      const policy = found.devicePolicy || 'multi';
+      if (policy === 'locked') {
+        if (found.boundDeviceId && found.boundDeviceId !== currentDeviceId) {
+          showToast(`Ditolak! Akun ini terkunci pada perangkat ${found.boundDeviceId}.`, 'error');
+          return;
+        }
+        found.boundDeviceId = currentDeviceId;
+      }
+      found.activeSessionToken = newSessionToken;
+      try { localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(registeredUsers)); } catch (err) {}
+
+      const sessionData = {
+        username: found.username,
+        role: found.role || 'user',
+        devicePolicy: policy,
+        passHash: hashedInput,
+        sessionToken: newSessionToken
+      };
+      applyLoggedInState(sessionData);
+      try {
+        if (remember) localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(sessionData));
+        else sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(sessionData));
+      } catch (err) {}
+      showToast(`Selamat datang, ${found.username}!`, 'success');
+    }
+
+    function logoutUser(customMessage) {
+      stopLiveGPSFollow(true);
+      currentLoggedInUser = null;
+      if (sessionWatchInterval) clearInterval(sessionWatchInterval);
+      if (idleCheckInterval) clearInterval(idleCheckInterval);
+      try {
+        localStorage.removeItem(STORAGE_KEY_SESSION);
+        sessionStorage.removeItem(STORAGE_KEY_SESSION);
+        localStorage.removeItem(STORAGE_KEY_LAST_ACTIVE);
+      } catch (e) {}
+      closeAccountModal();
+      closeChangePassModal();
+      closeThemeModal();
+      closeZoomModal();
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('adminPanelBtn').classList.add('hidden');
+      document.getElementById('loginOverlay').classList.remove('hidden');
+      showToast(customMessage || 'Anda telah keluar.', 'info');
+    }
+
+    function openChangePassModal() {
+      if (!currentLoggedInUser) return;
+      document.getElementById('selfPassUsername').textContent = currentLoggedInUser.username;
+      document.getElementById('selfPassPolicyBadge').textContent = formatPolicyLabel(currentLoggedInUser.devicePolicy);
+      document.getElementById('oldSelfPassInput').value = '';
+      document.getElementById('newSelfPassInput').value = '';
+      document.getElementById('confirmSelfPassInput').value = '';
+      document.getElementById('changePassModal').classList.remove('hidden');
+    }
+
+    function closeChangePassModal() { document.getElementById('changePassModal').classList.add('hidden'); }
+
+    async function handleSelfChangePassword(e) {
+      e.preventDefault();
+      if (!currentLoggedInUser) return;
+
+      const oldPass = document.getElementById('oldSelfPassInput').value.trim();
+      const newPass = document.getElementById('newSelfPassInput').value.trim();
+      const confirmPass = document.getElementById('confirmSelfPassInput').value.trim();
+
+      if (newPass !== confirmPass) {
+        showToast('Konfirmasi password baru tidak sama!', 'error');
+        return;
+      }
+
+      const oldHash = sha256Hex(oldPass);
+      if (oldHash !== currentLoggedInUser.passHash) {
+        showToast('Password lama salah!', 'error');
+        return;
+      }
+
+      const newHash = sha256Hex(newPass);
+      const btn = document.getElementById('selfPassSubmitBtn');
+
+      if (cloudWebhookUrl) {
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
+        const res = await callSecureCloudServer({
+          action: 'changeOwnPassword',
+          username: currentLoggedInUser.username,
+          oldPassHash: oldHash,
+          newPassHash: newHash
+        });
+        btn.disabled = false;
+        btn.textContent = 'Simpan Password Baru';
+
+        if (!res || res.status !== 'ok') {
+          showToast((res && res.message) || 'Gagal mengganti password.', 'error');
+          return;
+        }
+      }
+
+      const idx = registeredUsers.findIndex(u => u.username.toLowerCase() === currentLoggedInUser.username.toLowerCase());
+      if (idx !== -1) {
+        registeredUsers[idx].passHash = newHash;
+        try { localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(registeredUsers)); } catch (err) {}
+      }
+
+      currentLoggedInUser.passHash = newHash;
+      try {
+        if (localStorage.getItem(STORAGE_KEY_SESSION)) localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(currentLoggedInUser));
+        else sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(currentLoggedInUser));
+      } catch (err) {}
+
+      closeChangePassModal();
+      showToast('Password berhasil diperbarui (SHA-256)!', 'success');
+    }
+
+    async function openAccountModal() {
+      if (!currentLoggedInUser || currentLoggedInUser.role !== 'admin') {
+        showToast('Hanya Administrator.', 'error');
+        return;
+      }
+      updateIdleBadgesUI();
+      document.getElementById('accountModal').classList.remove('hidden');
+      await fetchUsersForAdminModal(false);
+    }
+
+    function closeAccountModal() { document.getElementById('accountModal').classList.add('hidden'); }
+
+    async function fetchUsersForAdminModal(showNotif = false) {
+      if (cloudWebhookUrl && currentLoggedInUser && currentLoggedInUser.role === 'admin') {
+        const res = await callSecureCloudServer({
+          action: 'adminList',
+          adminUser: currentLoggedInUser.username,
+          adminPassHash: currentLoggedInUser.passHash
+        });
+        if (res && res.status === 'ok' && Array.isArray(res.users)) {
+          registeredUsers = res.users;
+          try { localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(registeredUsers)); } catch (e) {}
+          if (showNotif) showToast('Data disinkronkan dari server!', 'success');
+        }
+      }
+      renderUserList();
+    }
+
+    function renderUserList() {
+      const box = document.getElementById('userListContainer');
+      box.innerHTML = '';
+      registeredUsers.forEach((u, idx) => {
+        const roleBadge = u.role === 'admin' ? '<span class="text-[9px] bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded font-bold">ADMIN</span>' : '<span class="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">USER</span>';
+        const policy = u.devicePolicy || 'multi';
+        let policyBadge = '';
+        if (policy === 'locked') {
+          const boundText = u.boundDeviceId ? `Terkunci: ${u.boundDeviceId}` : 'Belum Terikat HP';
+          policyBadge = `<span class="text-[9px] bg-rose-500/20 text-rose-300 border border-rose-500/30 px-1.5 py-0.5 rounded font-semibold">Kunci 1 HP (${boundText})</span>`;
+        } else if (policy === 'single') {
+          policyBadge = `<span class="text-[9px] bg-sky-500/20 text-sky-300 border border-sky-500/30 px-1.5 py-0.5 rounded font-semibold">1 Sesi Gantian</span>`;
+        } else {
+          policyBadge = `<span class="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded font-semibold">Bebas Banyak HP</span>`;
+        }
+
+        const item = document.createElement('div');
+        item.className = 'flex flex-col sm:flex-row sm:items-center justify-between px-3 py-2.5 gap-2 text-xs';
+        item.innerHTML = `
+          <div class="space-y-1">
+            <div class="flex items-center flex-wrap gap-1.5">
+              <span class="font-extrabold text-white">${u.username}</span>
+              ${roleBadge}
+              ${policyBadge}
+            </div>
+            <div class="text-[10px] text-slate-400 font-mono-code">SHA-256: ${(u.passHash || '').substring(0, 10)}... (Terenkripsi)</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="prefillEditUser('${u.username}', '${u.role || 'user'}', '${policy}')" class="bg-slate-800 text-amber-400 px-2 py-1 rounded text-[10px] font-bold">Edit / Reset</button>
+            ${policy === 'locked' && u.boundDeviceId ? `<button type="button" onclick="resetUserDeviceLock('${u.username}', ${idx})" class="bg-sky-600/20 text-sky-300 px-2 py-1 rounded text-[10px] font-bold">Reset HP</button>` : ''}
+            ${registeredUsers.length > 1 ? `<button type="button" onclick="deleteUserAccount('${u.username}', ${idx})" class="bg-rose-600/20 text-rose-300 px-2 py-1 rounded text-[10px] font-bold">Hapus</button>` : ''}
+          </div>
+        `;
+        box.appendChild(item);
+      });
+    }
+
+    function prefillEditUser(username, role, policy) {
+      document.getElementById('newAccUser').value = username;
+      document.getElementById('newAccRole').value = role;
+      document.getElementById('newAccPolicy').value = policy;
+      document.getElementById('newAccPass').value = '';
+      showToast(`Mengedit "${username}"`, 'info');
+    }
+
+    async function addOrUpdateUserAccount() {
+      const u = document.getElementById('newAccUser').value.trim();
+      const rawPass = document.getElementById('newAccPass').value.trim();
+      const r = document.getElementById('newAccRole').value || 'user';
+      const pol = document.getElementById('newAccPolicy').value || 'multi';
+
+      if (!u) { showToast('Masukkan username!', 'error'); return; }
+
+      const existingIdx = registeredUsers.findIndex(acc => acc.username.toLowerCase() === u.toLowerCase());
+      if (existingIdx === -1 && !rawPass) { showToast('Wajib mengisi password awal!', 'error'); return; }
+
+      const newPassHash = rawPass ? sha256Hex(rawPass) : (existingIdx !== -1 ? registeredUsers[existingIdx].passHash : '');
+
+      if (cloudWebhookUrl && currentLoggedInUser) {
+        const res = await callSecureCloudServer({
+          action: 'upsertUser',
+          adminUser: currentLoggedInUser.username,
+          adminPassHash: currentLoggedInUser.passHash,
+          targetUser: { username: u, passHash: newPassHash, role: r, devicePolicy: pol }
+        });
+        if (res && res.status === 'ok' && Array.isArray(res.users)) {
+          registeredUsers = res.users;
+          if (u.toLowerCase() === currentLoggedInUser.username.toLowerCase()) {
+            currentLoggedInUser.passHash = newPassHash;
+            currentLoggedInUser.devicePolicy = pol;
+          }
+          document.getElementById('newAccUser').value = '';
+          document.getElementById('newAccPass').value = '';
+          renderUserList();
+          showToast(`Akun "${u}" disimpan di Server!`, 'success');
+          return;
+        }
+      }
+
+      if (existingIdx !== -1) {
+        registeredUsers[existingIdx].passHash = newPassHash;
+        registeredUsers[existingIdx].role = r;
+        registeredUsers[existingIdx].devicePolicy = pol;
+      } else {
+        registeredUsers.push({ username: u, passHash: newPassHash, role: r, devicePolicy: pol, boundDeviceId: '', activeSessionToken: '' });
+      }
+      try { localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(registeredUsers)); } catch (e) {}
+      document.getElementById('newAccUser').value = '';
+      document.getElementById('newAccPass').value = '';
+      renderUserList();
+      showToast(`Akun "${u}" disimpan!`, 'success');
+    }
+
+    async function resetUserDeviceLock(targetUsername, idx) {
+      if (cloudWebhookUrl && currentLoggedInUser) {
+        const res = await callSecureCloudServer({
+          action: 'resetDevice',
+          adminUser: currentLoggedInUser.username,
+          adminPassHash: currentLoggedInUser.passHash,
+          targetUsername: targetUsername
+        });
+        if (res && res.status === 'ok' && Array.isArray(res.users)) {
+          registeredUsers = res.users;
+          renderUserList();
+          showToast(`Kunci HP untuk "${targetUsername}" dibuka!`, 'success');
+          return;
+        }
+      }
+      if (registeredUsers[idx]) {
+        registeredUsers[idx].boundDeviceId = '';
+        registeredUsers[idx].activeSessionToken = '';
+        try { localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(registeredUsers)); } catch (e) {}
+        renderUserList();
+        showToast(`Kunci HP untuk "${targetUsername}" dibuka!`, 'success');
+      }
+    }
+
+    async function deleteUserAccount(targetUsername, idx) {
+      if (registeredUsers.length <= 1) return;
+      if (cloudWebhookUrl && currentLoggedInUser) {
+        const res = await callSecureCloudServer({
+          action: 'deleteUser',
+          adminUser: currentLoggedInUser.username,
+          adminPassHash: currentLoggedInUser.passHash,
+          targetUsername: targetUsername
+        });
+        if (res && res.status === 'ok' && Array.isArray(res.users)) {
+          registeredUsers = res.users;
+          renderUserList();
+          showToast(`Akun "${targetUsername}" dihapus.`, 'info');
+          return;
+        }
+      }
+      registeredUsers.splice(idx, 1);
+      try { localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(registeredUsers)); } catch (e) {}
+      renderUserList();
+      showToast(`Akun "${targetUsername}" dihapus.`, 'info');
+    }
+
+    async function saveCloudWebhookUrl() {
+      cloudWebhookUrl = document.getElementById('cloudWebhookUrlInput').value.trim();
+      try { localStorage.setItem(STORAGE_KEY_CLOUD_URL, cloudWebhookUrl); } catch (e) {}
+      showToast(cloudWebhookUrl ? 'URL Server disimpan!' : 'Mode Lokal aktif.', 'info');
+    }
+
+    function copyGoogleAppsScriptCode() {
+      const gasCode = `// KODE GOOGLE APPS SCRIPT TIMEMARK PRO v7
+function getOrInitUsersSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Users');
+  if (!sheet) {
+    sheet = ss.insertSheet('Users');
+    sheet.appendRow(['username', 'passHash', 'role', 'devicePolicy', 'boundDeviceId', 'activeSessionToken']);
+    sheet.appendRow(['admin', '${sha256Hex('kai123')}', 'admin', 'multi', '', '']);
+    sheet.appendRow(['teknisi', '${sha256Hex('123456')}', 'user', 'single', '', '']);
+  }
+  return sheet;
+}
+function readAllUsers(sheet) {
+  var rows = sheet.getDataRange().getValues();
+  var list = [];
+  for (var i = 1; i < rows.length; i++) {
+    if (rows[i][0]) {
+      list.push({ username: String(rows[i][0]).trim(), passHash: String(rows[i][1]).trim(), role: String(rows[i][2]||'user').trim().toLowerCase(), devicePolicy: String(rows[i][3]||'multi').trim().toLowerCase(), boundDeviceId: String(rows[i][4]||'').trim(), activeSessionToken: String(rows[i][5]||'').trim() });
+    }
+  }
+  return list;
+}
+function saveAllUsers(sheet, users) {
+  sheet.clearContents();
+  sheet.appendRow(['username', 'passHash', 'role', 'devicePolicy', 'boundDeviceId', 'activeSessionToken']);
+  users.forEach(function(u) { sheet.appendRow([u.username, u.passHash, u.role||'user', u.devicePolicy||'multi', u.boundDeviceId||'', u.activeSessionToken||'']); });
+}
+function isValidAdmin(users, adminUser, adminPassHash) {
+  if (!adminUser || !adminPassHash) return false;
+  for (var i = 0; i < users.length; i++) {
+    if (users[i].username.toLowerCase() === String(adminUser).trim().toLowerCase() && users[i].passHash === String(adminPassHash).trim() && users[i].role === 'admin') return true;
+  }
+  return false;
+}
+function doGet(e) { return ContentService.createTextOutput(JSON.stringify({status:'protected'})).setMimeType(ContentService.MimeType.JSON); }
+function doPost(e) {
+  try {
+    var sheet = getOrInitUsersSheet();
+    var users = readAllUsers(sheet);
+    var body = JSON.parse(e.postData.contents || '{}');
+    var action = body.action || '';
+    if (action === 'login') {
+      var u = String(body.username||'').trim().toLowerCase();
+      var ph = String(body.passHash||'').trim();
+      var devId = String(body.deviceId||'').trim();
+      var sesTok = String(body.sessionToken||'').trim();
+      for (var i = 0; i < users.length; i++) {
+        if (users[i].username.toLowerCase() === u && users[i].passHash === ph) {
+          var pol = users[i].devicePolicy || 'multi';
+          if (pol === 'locked') {
+            if (users[i].boundDeviceId && users[i].boundDeviceId !== devId) return ContentService.createTextOutput(JSON.stringify({status:'error', message:'Terkunci di HP lain.'})).setMimeType(ContentService.MimeType.JSON);
+            users[i].boundDeviceId = devId;
+          }
+          users[i].activeSessionToken = sesTok;
+          saveAllUsers(sheet, users);
+          return ContentService.createTextOutput(JSON.stringify({status:'ok', username:users[i].username, role:users[i].role, devicePolicy:pol, sessionToken:sesTok})).setMimeType(ContentService.MimeType.JSON);
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify({status:'error', message:'Salah username/password.'})).setMimeType(ContentService.MimeType.JSON);
+    }
+    if (action === 'verifySession') {
+      var vu = String(body.username||'').trim().toLowerCase();
+      var vph = String(body.passHash||'').trim();
+      var vdev = String(body.deviceId||'').trim();
+      var vtok = String(body.sessionToken||'').trim();
+      for (var k = 0; k < users.length; k++) {
+        if (users[k].username.toLowerCase() === vu && users[k].passHash === vph) {
+          var vpol = users[k].devicePolicy || 'multi';
+          if (vpol === 'locked' && users[k].boundDeviceId && users[k].boundDeviceId !== vdev) return ContentService.createTextOutput(JSON.stringify({status:'error', message:'Terikat di perangkat lain.'})).setMimeType(ContentService.MimeType.JSON);
+          if (vpol === 'single' && users[k].activeSessionToken && vtok && users[k].activeSessionToken !== vtok) return ContentService.createTextOutput(JSON.stringify({status:'error', message:'Akun login di HP lain.'})).setMimeType(ContentService.MimeType.JSON);
+          return ContentService.createTextOutput(JSON.stringify({status:'ok'})).setMimeType(ContentService.MimeType.JSON);
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify({status:'error', message:'Sesi tidak valid.'})).setMimeType(ContentService.MimeType.JSON);
+    }
+    if (action === 'changeOwnPassword') {
+      var cu = String(body.username||'').trim().toLowerCase();
+      var oldH = String(body.oldPassHash||'').trim();
+      var newH = String(body.newPassHash||'').trim();
+      for (var m = 0; m < users.length; m++) {
+        if (users[m].username.toLowerCase() === cu && users[m].passHash === oldH) {
+          users[m].passHash = newH;
+          saveAllUsers(sheet, users);
+          return ContentService.createTextOutput(JSON.stringify({status:'ok'})).setMimeType(ContentService.MimeType.JSON);
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify({status:'error', message:'Password lama salah.'})).setMimeType(ContentService.MimeType.JSON);
+    }
+    if (!isValidAdmin(users, body.adminUser, body.adminPassHash)) return ContentService.createTextOutput(JSON.stringify({status:'error', message:'Ditolak.'})).setMimeType(ContentService.MimeType.JSON);
+    if (action === 'adminList') return ContentService.createTextOutput(JSON.stringify({status:'ok', users:users})).setMimeType(ContentService.MimeType.JSON);
+    if (action === 'upsertUser' && body.targetUser) {
+      var tu = String(body.targetUser.username||'').trim();
+      var tph = String(body.targetUser.passHash||'').trim();
+      var tr = String(body.targetUser.role||'user').trim().toLowerCase();
+      var tpol = String(body.targetUser.devicePolicy||'multi').trim().toLowerCase();
+      var found = false;
+      for (var j = 0; j < users.length; j++) {
+        if (users[j].username.toLowerCase() === tu.toLowerCase()) {
+          if (tph) users[j].passHash = tph;
+          users[j].role = tr; users[j].devicePolicy = tpol; found = true; break;
+        }
+      }
+      if (!found && tu && tph) users.push({username:tu, passHash:tph, role:tr, devicePolicy:tpol, boundDeviceId:'', activeSessionToken:''});
+      saveAllUsers(sheet, users);
+      return ContentService.createTextOutput(JSON.stringify({status:'ok', users:users})).setMimeType(ContentService.MimeType.JSON);
+    }
+    if (action === 'resetDevice' && body.targetUsername) {
+      var rName = String(body.targetUsername).trim().toLowerCase();
+      for (var n = 0; n < users.length; n++) {
+        if (users[n].username.toLowerCase() === rName) { users[n].boundDeviceId = ''; users[n].activeSessionToken = ''; }
+      }
+      saveAllUsers(sheet, users);
+      return ContentService.createTextOutput(JSON.stringify({status:'ok', users:users})).setMimeType(ContentService.MimeType.JSON);
+    }
+    if (action === 'deleteUser' && body.targetUsername) {
+      var delName = String(body.targetUsername).trim().toLowerCase();
+      var filtered = users.filter(function(item){return item.username.toLowerCase()!==delName;});
+      if (filtered.length > 0) { saveAllUsers(sheet, filtered); users = filtered; }
+      return ContentService.createTextOutput(JSON.stringify({status:'ok', users:users})).setMimeType(ContentService.MimeType.JSON);
+    }
+    return ContentService.createTextOutput(JSON.stringify({status:'error'})).setMimeType(ContentService.MimeType.JSON);
+  } catch(err) { return ContentService.createTextOutput(JSON.stringify({status:'error', message:err.toString()})).setMimeType(ContentService.MimeType.JSON); }
+}`;
+      navigator.clipboard.writeText(gasCode).then(() => { showToast('Script tersalin!', 'success'); });
+    }
+
+    function onLogoPositionPresetChange() {
+      const val = document.getElementById('logoPositionPresetInput').value;
+      const manualPanel = document.getElementById('manualLogoPosPanel');
+      if (val === 'custom') {
+        manualPanel.classList.remove('hidden');
+        document.getElementById('logoOnTpl1Input').checked = true;
+      } else {
+        manualPanel.classList.add('hidden');
+        if (val !== 'template') document.getElementById('logoOnTpl1Input').checked = true;
+      }
+      renderAllCanvases();
+    }
+
+    function onManualSliderMove() {
+      const x = document.getElementById('logoPosXInput').value;
+      const y = document.getElementById('logoPosYInput').value;
+      document.getElementById('logoPosXLabel').textContent = `${x}%`;
+      document.getElementById('logoPosYLabel').textContent = `${y}%`;
+      renderAllCanvases();
+    }
+
+    function toggleLogoDragMode() {
+      isLogoDragMode = !isLogoDragMode;
+      const btn = document.getElementById('dragModeToggleBtn');
+      const banner = document.getElementById('dragInfoBanner');
+      if (isLogoDragMode) {
+        document.getElementById('logoPositionPresetInput').value = 'custom';
+        document.getElementById('logoOnTpl1Input').checked = true;
+        document.getElementById('manualLogoPosPanel').classList.remove('hidden');
+        btn.className = 'text-[10px] accent-badge px-2.5 py-0.5 rounded font-extrabold';
+        btn.innerHTML = '<i class="fa-solid fa-hand-pointer mr-1"></i> Geser di Foto: ON';
+        banner.classList.remove('hidden');
+        [0, 50, 100].forEach(pct => document.getElementById(`canvas${pct}`).classList.add('touch-none-drag'));
+      } else {
+        btn.className = 'text-[10px] bg-slate-800 border border-slate-700 text-amber-400 px-2 py-0.5 rounded font-bold';
+        btn.innerHTML = '<i class="fa-solid fa-hand-pointer mr-1"></i> Geser di Foto: OFF';
+        banner.classList.add('hidden');
+        [0, 50, 100].forEach(pct => document.getElementById(`canvas${pct}`).classList.remove('touch-none-drag'));
+      }
+      renderAllCanvases();
+    }
+
+    function setupCanvasLogoDragEvents() {
+      [0, 50, 100].forEach(pct => {
+        const canvas = document.getElementById(`canvas${pct}`);
+        if (!canvas) return;
+        const updatePosFromPointer = (clientX, clientY) => {
+          const rect = canvas.getBoundingClientRect();
+          const relX = Math.max(1, Math.min(92, Math.round(((clientX - rect.left) / rect.width) * 100)));
+          const relY = Math.max(1, Math.min(92, Math.round(((clientY - rect.top) / rect.height) * 100)));
+          document.getElementById('logoPosXInput').value = relX;
+          document.getElementById('logoPosYInput').value = relY;
+          document.getElementById('logoPosXLabel').textContent = `${relX}%`;
+          document.getElementById('logoPosYLabel').textContent = `${relY}%`;
+          renderAllCanvases();
+        };
+        canvas.addEventListener('pointerdown', e => { if (!isLogoDragMode) return; isDraggingLogoNow = true; e.preventDefault(); updatePosFromPointer(e.clientX, e.clientY); });
+        canvas.addEventListener('pointermove', e => { if (!isLogoDragMode || !isDraggingLogoNow) return; e.preventDefault(); updatePosFromPointer(e.clientX, e.clientY); });
+        window.addEventListener('pointerup', () => { isDraggingLogoNow = false; });
+      });
+    }
+
+    function handleCanvasContainerClick(pct) { if (isLogoDragMode) return; openZoomModal(pct); }
+    function togglePanel(panelId) {
+      const panel = document.getElementById(panelId);
+      panel.classList.toggle('hidden');
+      if (panelId === 'mapAndAssetPanel' && !panel.classList.contains('hidden')) {
+        setTimeout(() => { if (map) map.invalidateSize(); }, 150);
+      }
+    }
+
+    function selectTemplateCard(tplId) {
+      document.getElementById('templateStyleInput').value = tplId;
+      ['tpl1', 'tpl2', 'tpl3', 'tpl4'].forEach(id => {
+        const card = document.getElementById(`card_${id}`);
+        const badge = document.getElementById(`badge_${id}`);
+        if (id === tplId) {
+          card.className = 'text-left rounded-xl p-3 border-2 accent-border-active transition-all flex flex-col justify-between gap-1.5';
+          badge.classList.remove('hidden');
+        } else {
+          card.className = 'text-left rounded-xl p-3 border-2 border-slate-800 bg-slate-950/70 transition-all flex flex-col justify-between gap-1.5';
+          badge.classList.add('hidden');
+        }
+      });
+      const tpl4Bar = document.getElementById('tpl4OptionsBar');
+      if (tplId === 'tpl4') tpl4Bar.classList.remove('hidden');
+      else tpl4Bar.classList.add('hidden');
+      renderAllCanvases();
+    }
+
+    function loadPresetsFromStorage() {
+      try {
+        const rawTitles = localStorage.getItem(STORAGE_KEY_TITLES);
+        savedTitles = rawTitles ? JSON.parse(rawTitles) : [...DEFAULT_TITLES];
+      } catch (e) { savedTitles = [...DEFAULT_TITLES]; }
+      try {
+        const rawAssets = localStorage.getItem(STORAGE_KEY_ASSETS);
+        savedAssets = rawAssets ? JSON.parse(rawAssets) : JSON.parse(JSON.stringify(DEFAULT_ASSETS));
+      } catch (e) { savedAssets = JSON.parse(JSON.stringify(DEFAULT_ASSETS)); }
+
+      populateTitleDropdown();
+      populateAssetDropdown();
+      if (savedTitles.length > 0) {
+        document.getElementById('titlePresetSelect').value = savedTitles[0];
+        document.getElementById('activeTitleInput').value = savedTitles[0];
+      }
+      if (savedAssets.length > 0) {
+        document.getElementById('assetPresetSelect').value = savedAssets[0].id;
+        applyAssetObject(savedAssets[0]);
+      }
+    }
+
+    function savePresetsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_TITLES, JSON.stringify(savedTitles));
+        localStorage.setItem(STORAGE_KEY_ASSETS, JSON.stringify(savedAssets));
+      } catch (e) {}
+    }
+
+    function populateTitleDropdown() {
+      const select = document.getElementById('titlePresetSelect');
+      const chipsBox = document.getElementById('titlePresetChips');
+      select.innerHTML = '';
+      savedTitles.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t; opt.textContent = t;
+        select.appendChild(opt);
+      });
+      chipsBox.innerHTML = '';
+      savedTitles.forEach((t, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'bg-slate-900 border border-slate-700 text-slate-200 text-[11px] px-2 py-1 rounded flex items-center gap-1';
+        chip.innerHTML = `<span>${t}</span><button type="button" onclick="removeTitlePreset(${idx})" class="text-rose-400 ml-1">×</button>`;
+        chipsBox.appendChild(chip);
+      });
+    }
+
+    function onSelectTitlePreset() {
+      document.getElementById('activeTitleInput').value = document.getElementById('titlePresetSelect').value;
+      renderAllCanvases();
+    }
+
+    function addNewTitlePreset() {
+      const input = document.getElementById('newTitlePresetInput');
+      const val = (input.value || '').trim();
+      if (!val) return;
+      if (!savedTitles.includes(val)) {
+        savedTitles.unshift(val);
+        savePresetsToStorage();
+        populateTitleDropdown();
+      }
+      document.getElementById('titlePresetSelect').value = val;
+      document.getElementById('activeTitleInput').value = val;
+      input.value = '';
+      renderAllCanvases();
+    }
+
+    function removeTitlePreset(idx) {
+      if (savedTitles.length <= 1) return;
+      savedTitles.splice(idx, 1);
+      savePresetsToStorage();
+      populateTitleDropdown();
+      document.getElementById('activeTitleInput').value = savedTitles[0] || '';
+      renderAllCanvases();
+    }
+
+    function populateAssetDropdown() {
+      const select = document.getElementById('assetPresetSelect');
+      select.innerHTML = '';
+      savedAssets.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a.id; opt.textContent = `${a.name} (${a.coord})`;
+        select.appendChild(opt);
+      });
+    }
+
+    function applyAssetObject(asset) {
+      if (!asset) return;
+      stopLiveGPSFollow(true);
+      setGpsModeBadge('Mode: Manual / Preset');
+      document.getElementById('activeAssetNameInput').value = asset.name || '';
+      document.getElementById('activeCoordInput').value = asset.coord || '';
+      document.getElementById('activeAddressInput').value = asset.address || '';
+      if (typeof asset.lat === 'number' && typeof asset.lng === 'number') {
+        currentLat = asset.lat; currentLng = asset.lng;
+        if (map && marker) { map.setView([currentLat, currentLng], 15); marker.setLatLng([currentLat, currentLng]); }
+      }
+      renderAllCanvases();
+    }
+
+    function onSelectAssetPreset() {
+      const found = savedAssets.find(a => a.id === document.getElementById('assetPresetSelect').value);
+      if (found) applyAssetObject(found);
+    }
+
+    function saveCurrentAsNewAsset() {
+      const name = document.getElementById('activeAssetNameInput').value.trim();
+      const coord = document.getElementById('activeCoordInput').value.trim();
+      const address = document.getElementById('activeAddressInput').value.trim();
+      if (!name) return;
+      const parsed = parseCoordinatePair(coord);
+      const newAsset = { id: 'aset-' + Date.now(), name, coord: coord || toTimemarkDegreeString(parsed.lat, parsed.lng), lat: parsed.lat, lng: parsed.lng, address };
+      savedAssets.unshift(newAsset);
+      savePresetsToStorage();
+      populateAssetDropdown();
+      document.getElementById('assetPresetSelect').value = newAsset.id;
+      showToast('Aset baru disimpan!', 'success');
+    }
+
+    function deleteSelectedAsset() {
+      if (savedAssets.length <= 1) return;
+      const id = document.getElementById('assetPresetSelect').value;
+      const idx = savedAssets.findIndex(a => a.id === id);
+      if (idx !== -1) {
+        savedAssets.splice(idx, 1);
+        savePresetsToStorage();
+        populateAssetDropdown();
+        document.getElementById('assetPresetSelect').value = savedAssets[0].id;
+        applyAssetObject(savedAssets[0]);
+      }
+    }
+
+    function resetDefaultPresets() {
+      savedTitles = [...DEFAULT_TITLES];
+      savedAssets = JSON.parse(JSON.stringify(DEFAULT_ASSETS));
+      savePresetsToStorage();
+      loadPresetsFromStorage();
+      renderAllCanvases();
+    }
+
+    function toTimemarkDegreeString(lat, lng) {
+      const numLat = Number(lat), numLng = Number(lng);
+      if (isNaN(numLat) || isNaN(numLng)) return '6.364128°S, 107.365002°E';
+      return `${Math.abs(numLat).toFixed(6)}°${numLat < 0 ? 'S' : 'N'}, ${Math.abs(numLng).toFixed(6)}°${numLng < 0 ? 'W' : 'E'}`;
+    }
+
+    function parseCoordinatePair(coordStr) {
+      if (!coordStr) return { lat: currentLat, lng: currentLng };
+      const parts = coordStr.toUpperCase().trim().split(',');
+      if (parts.length < 2) return { lat: currentLat, lng: currentLng };
+      let rawLat = parseFloat(parts[0].replace(/[^\d.-]/g, ''));
+      let rawLng = parseFloat(parts[1].replace(/[^\d.-]/g, ''));
+      if (isNaN(rawLat) || isNaN(rawLng)) return { lat: currentLat, lng: currentLng };
+      if (parts[0].includes('S') && rawLat > 0) rawLat = -rawLat;
+      if (parts[1].includes('W') && rawLng > 0) rawLng = -rawLng;
+      return { lat: rawLat, lng: rawLng };
+    }
+
+    function syncMapFromManualCoordInput() {
+      const raw = document.getElementById('activeCoordInput').value.trim();
+      if (!raw || !raw.includes(',')) return;
+      const parsed = parseCoordinatePair(raw);
+      if (Math.abs(parsed.lat) <= 90 && Math.abs(parsed.lng) <= 180) {
+        currentLat = parsed.lat;
+        currentLng = parsed.lng;
+        if (marker) marker.setLatLng([currentLat, currentLng]);
+        if (map) map.panTo([currentLat, currentLng]);
+      }
+    }
+
+    function setGpsModeBadge(text) {
+      const el = document.getElementById('gpsModeIndicator');
+      if (el) el.textContent = text;
+    }
+
+    function updateLiveGpsButtonUI(isActive) {
+      const btn = document.getElementById('liveGpsBtn');
+      if (!btn) return;
+      if (isActive) {
+        btn.className = 'text-[10px] bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 px-1.5 py-0.5 rounded font-bold';
+        btn.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> Ikuti: ON';
+      } else {
+        btn.className = 'text-[10px] bg-slate-800 border border-slate-700 text-emerald-400 px-1.5 py-0.5 rounded font-bold';
+        btn.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> Ikuti: OFF';
+      }
+    }
+
+    function stopLiveGPSFollow(silent = false) {
+      if (gpsWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+      }
+      gpsWatchId = null;
+      lastGeocodedLat = null;
+      lastGeocodedLng = null;
+      updateLiveGpsButtonUI(false);
+      if (!silent) {
+        setGpsModeBadge('Mode: Manual');
+        showToast('GPS otomatis dimatikan. Koordinat & alamat bisa diedit manual.', 'info');
+      }
+    }
+
+    function toggleLiveGPSFollow() {
+      if (gpsWatchId !== null) {
+        stopLiveGPSFollow(false);
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        showToast('Perangkat tidak mendukung GPS.', 'error');
+        return;
+      }
+
+      if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        showToast('Buka lewat HTTPS atau izinkan lokasi di browser/HP agar GPS berjalan.', 'info');
+      }
+
+      updateLiveGpsButtonUI(true);
+      setGpsModeBadge('Mode: GPS Otomatis');
+      showToast('Mengaktifkan pelacakan GPS posisi HP terkini...', 'info');
+
+      gpsWatchId = navigator.geolocation.watchPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const movedFar =
+            lastGeocodedLat === null ||
+            Math.hypot(lat - lastGeocodedLat, lng - lastGeocodedLng) > 0.00015;
+
+          if (movedFar) {
+            lastGeocodedLat = lat;
+            lastGeocodedLng = lng;
+            await updateLocationFromLatLng(lat, lng, true, false);
+          } else {
+            currentLat = lat;
+            currentLng = lng;
+            if (marker) marker.setLatLng([lat, lng]);
+            if (map) map.panTo([lat, lng]);
+            document.getElementById('activeCoordInput').value = toTimemarkDegreeString(lat, lng);
+            renderAllCanvases();
+          }
+        },
+        (err) => {
+          stopLiveGPSFollow(true);
+          setGpsModeBadge('Mode: Manual');
+          const msg = err && err.code === 1
+            ? 'Izin GPS ditolak. Aktifkan izin Lokasi di browser/HP.'
+            : 'Pastikan izin GPS aktif.';
+          showToast(msg, 'error');
+        },
+        { enableHighAccuracy: true, maximumAge: 2000, timeout: 12000 }
+      );
+    }
+
+    function initMap() {
+      if (typeof L === 'undefined') return;
+      map = L.map('map').setView([currentLat, currentLng], 15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+      marker = L.marker([currentLat, currentLng], { draggable: true }).addTo(map);
+      map.on('click', e => {
+        stopLiveGPSFollow(true);
+        setGpsModeBadge('Mode: Manual (Peta)');
+        updateLocationFromLatLng(e.latlng.lat, e.latlng.lng, true, false);
+      });
+      marker.on('dragend', e => {
+        stopLiveGPSFollow(true);
+        setGpsModeBadge('Mode: Manual (Peta)');
+        const pos = e.target.getLatLng();
+        updateLocationFromLatLng(pos.lat, pos.lng, true, false);
+      });
+    }
+
+    async function updateLocationFromLatLng(lat, lng, fetchAddress = true, isSingleShot = false) {
+      currentLat = lat; currentLng = lng;
+      if (marker) marker.setLatLng([lat, lng]);
+      if (map) map.panTo([lat, lng]);
+      document.getElementById('activeCoordInput').value = toTimemarkDegreeString(lat, lng);
+      renderAllCanvases();
+      if (fetchAddress) {
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=id`);
+          const data = await res.json();
+          if (data && data.display_name) {
+            document.getElementById('activeAddressInput').value = data.display_name;
+            renderAllCanvases();
+          }
+        } catch (err) {}
+      }
+      if (isSingleShot) {
+        showToast('Lokasi GPS terkini diperbarui (bisa diedit manual).', 'success');
+      }
+    }
+
+    async function searchMapLocation() {
+      const query = document.getElementById('mapSearchInput').value.trim();
+      const resultsBox = document.getElementById('mapSearchResults');
+      if (!query) return;
+      resultsBox.innerHTML = '';
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(query)}&limit=5&accept-language=id`);
+        const items = await res.json();
+        if (!items || items.length === 0) return;
+        resultsBox.classList.remove('hidden');
+        items.forEach(item => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-slate-800 block';
+          row.textContent = item.display_name;
+          row.onclick = () => {
+            stopLiveGPSFollow(true);
+            setGpsModeBadge('Mode: Manual (Peta)');
+            document.getElementById('activeAddressInput').value = item.display_name;
+            updateLocationFromLatLng(parseFloat(item.lat), parseFloat(item.lon), false, false);
+            resultsBox.classList.add('hidden');
+          };
+          resultsBox.appendChild(row);
+        });
+      } catch (err) {}
+    }
+
+    function getCurrentGPS() {
+      stopLiveGPSFollow(true);
+      setGpsModeBadge('Mode: GPS Sekali / Manual');
+      if (!navigator.geolocation) {
+        showToast('Perangkat tidak mendukung GPS.', 'error');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => updateLocationFromLatLng(pos.coords.latitude, pos.coords.longitude, true, true),
+        (err) => {
+          const msg = err && err.code === 1
+            ? 'Izin GPS ditolak. Aktifkan izin Lokasi di browser/HP.'
+            : 'Pastikan izin GPS aktif.';
+          showToast(msg, 'error');
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function setTodayDate() {
+      const now = new Date();
+      document.getElementById('dateInput').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      renderAllCanvases();
+    }
+
+    function addMinutesToTimeString(timeStr, minutesToAdd) {
+      const parts = (timeStr || '08:00').split(':');
+      let total = ((parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0) + minutesToAdd + 1440) % 1440;
+      return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+    }
+
+    function autoStepTimes(stepMinutes) {
+      const baseTime = document.getElementById('time0Input').value || '08:00';
+      document.getElementById('time50Input').value = addMinutesToTimeString(baseTime, stepMinutes);
+      document.getElementById('time100Input').value = addMinutesToTimeString(baseTime, stepMinutes * 2);
+      renderAllCanvases();
+    }
+
+    function syncAllTimes() {
+      const baseTime = document.getElementById('time0Input').value || '08:00';
+      document.getElementById('time50Input').value = baseTime;
+      document.getElementById('time100Input').value = baseTime;
+      renderAllCanvases();
+    }
+
+    function regenerateAllCodes() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const len = (document.getElementById('templateStyleInput').value || 'tpl1') === 'tpl1' ? 14 : 7;
+      const gen = () => Array.from({length: len}, () => chars.charAt(Math.floor(Math.random() * chars.length))).join('');
+      document.getElementById('code0Input').value = gen();
+      document.getElementById('code50Input').value = gen();
+      document.getElementById('code100Input').value = gen();
+      renderAllCanvases();
+    }
+
+    function handlePhotoUpload(pct, event) {
+      const inputEl = event.target;
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+
+      const objectUrl = URL.createObjectURL(file);
+      const rawImg = new Image();
+      rawImg.onload = function() {
+        URL.revokeObjectURL(objectUrl);
+        const MAX_DIM = 1920;
+        let targetW = rawImg.width, targetH = rawImg.height;
+        if (targetW > MAX_DIM || targetH > MAX_DIM) {
+          if (targetW > targetH) { targetH = Math.round((targetH * MAX_DIM) / targetW); targetW = MAX_DIM; }
+          else { targetW = Math.round((targetW * MAX_DIM) / targetH); targetH = MAX_DIM; }
+        }
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = targetW; offCanvas.height = targetH;
+        offCanvas.getContext('2d').drawImage(rawImg, 0, 0, targetW, targetH);
+        const optimizedImg = new Image();
+        optimizedImg.onload = function() {
+          slotImages[pct] = optimizedImg;
+          slotLoaded[pct] = true;
+          document.getElementById(`resBadge${pct}`).textContent = `${targetW}×${targetH}`;
+          renderSingleCanvas(pct);
+          showToast(`Foto ${pct}% dimuat!`, 'success');
+          inputEl.value = '';
+        };
+        optimizedImg.src = offCanvas.toDataURL('image/jpeg', 0.92);
+      };
+      rawImg.src = objectUrl;
+    }
+
+    function generateDefaultSamplePhotos() {
+      [0, 50, 100].forEach(pct => {
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = 960; tempCanvas.height = 960;
+        const tCtx = tempCanvas.getContext('2d');
+        tCtx.fillStyle = '#8b8578'; tCtx.fillRect(0, 0, 960, 960);
+        tCtx.fillStyle = 'rgba(255,255,255,0.22)';
+        tCtx.font = '800 32px Inter, sans-serif'; tCtx.textAlign = 'center';
+        tCtx.fillText(`PRATINJAU FOTO ${pct}%`, 480, 260);
+        const sampleImg = new Image();
+        sampleImg.onload = function() { slotImages[pct] = sampleImg; slotLoaded[pct] = true; renderSingleCanvas(pct); };
+        sampleImg.src = tempCanvas.toDataURL('image/jpeg', 0.9);
+      });
+    }
+
+    function onToggleLogoEnabled() {
+      const enabled = document.getElementById('logoEnabledInput').checked;
+      const badge = document.getElementById('logoStatusBadge');
+      badge.textContent = enabled ? 'AKTIF' : 'NONAKTIF';
+      badge.className = enabled
+        ? 'text-[10px] font-extrabold bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full'
+        : 'text-[10px] font-extrabold bg-rose-500/20 text-rose-400 px-2 py-0.5 rounded-full';
+      renderAllCanvases();
+    }
+
+    function onToggleVerifyEnabled() {
+      const enabled = document.getElementById('verifyEnabledInput').checked;
+      const badge = document.getElementById('verifyStatusBadge');
+      const box = document.getElementById('verifyCodesContainer');
+      badge.textContent = enabled ? 'AKTIF' : 'NONAKTIF';
+      badge.className = enabled
+        ? 'text-[10px] font-extrabold bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full'
+        : 'text-[10px] font-extrabold bg-rose-500/20 text-rose-400 px-2 py-0.5 rounded-full';
+      if (box) box.style.opacity = enabled ? '1' : '0.45';
+      renderAllCanvases();
+    }
+
+    function onLogoScaleChange() {
+      document.getElementById('logoScaleValueLabel').textContent = `${document.getElementById('logoScaleInput').value}%`;
+      renderAllCanvases();
+    }
+
+    function trimLogoWhitespace(sourceImg) {
+      try {
+        const c = document.createElement('canvas');
+        const maxSide = 600;
+        let w = sourceImg.width, h = sourceImg.height;
+        if (w > maxSide || h > maxSide) {
+          const s = maxSide / Math.max(w, h);
+          w = Math.round(w * s); h = Math.round(h * s);
+        }
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(sourceImg, 0, 0, w, h);
+        const pixels = ctx.getImageData(0, 0, w, h).data;
+        let top = h, bottom = 0, left = w, right = 0;
+        let found = false;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            const r = pixels[idx], g = pixels[idx + 1], b = pixels[idx + 2], a = pixels[idx + 3];
+            const isBlank = a < 20 || (r > 246 && g > 246 && b > 246);
+            if (!isBlank) {
+              found = true;
+              if (y < top) top = y;
+              if (y > bottom) bottom = y;
+              if (x < left) left = x;
+              if (x > right) right = x;
+            }
+          }
+        }
+        if (!found || right <= left || bottom <= top) return null;
+        const trimW = right - left + 1;
+        const trimH = bottom - top + 1;
+        const out = document.createElement('canvas');
+        out.width = trimW; out.height = trimH;
+        out.getContext('2d').drawImage(c, left, top, trimW, trimH, 0, 0, trimW, trimH);
+        return out.toDataURL('image/png');
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function handleCustomLogoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const raw = new Image();
+        raw.onload = function() {
+          const trimmedDataUrl = trimLogoWhitespace(raw) || e.target.result;
+          loadCustomLogoFromDataUrl(trimmedDataUrl, true);
+        };
+        raw.src = e.target.result;
+        event.target.value = '';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadCustomLogoFromDataUrl(dataUrl, saveToStorage = false) {
+      const img = new Image();
+      img.onload = function() {
+        customLogoImage = img;
+        isCustomLogoLoaded = true;
+        document.getElementById('resetLogoBtn').classList.remove('hidden');
+        if (saveToStorage) {
+          try { localStorage.setItem(STORAGE_KEY_CUSTOM_LOGO, dataUrl); } catch (e) {}
+          showToast('Logo diganti & dipotong rapi!', 'success');
+        }
+        updateLogoPreviewCanvas();
+        renderAllCanvases();
+      };
+      img.src = dataUrl;
+    }
+
+    function resetToDefaultLogo() {
+      customLogoImage = null; isCustomLogoLoaded = false;
+      document.getElementById('resetLogoBtn').classList.add('hidden');
+      try { localStorage.removeItem(STORAGE_KEY_CUSTOM_LOGO); } catch (e) {}
+      updateLogoPreviewCanvas(); renderAllCanvases();
+      showToast('Kembali ke Logo KAI Bawaan', 'info');
+    }
+
+    function loadSavedCustomLogo() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_CUSTOM_LOGO);
+        if (saved && saved.startsWith('data:image/')) { loadCustomLogoFromDataUrl(saved, false); return; }
+      } catch (e) {}
+      updateLogoPreviewCanvas();
+    }
+
+    function getActiveLogoAspect() {
+      if (isCustomLogoLoaded && customLogoImage && customLogoImage.height > 0) {
+        return customLogoImage.width / customLogoImage.height;
+      }
+      return 2.30;
+    }
+
+    function updateLogoPreviewCanvas() {
+      const pCanvas = document.getElementById('logoPreviewCanvas');
+      const pCtx = pCanvas.getContext('2d');
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      const aspect = getActiveLogoAspect();
+      let drawH = pCanvas.height - 14;
+      let drawW = drawH * aspect;
+      if (drawW > pCanvas.width - 14) {
+        drawW = pCanvas.width - 14;
+        drawH = drawW / aspect;
+      }
+      drawActiveLogo(pCtx, (pCanvas.width - drawW) / 2, (pCanvas.height - drawH) / 2, drawW, drawH);
+    }
+
+    function drawActiveLogo(ctx, x, y, drawWidth, drawHeight) {
+      if (isCustomLogoLoaded && customLogoImage) {
+        ctx.drawImage(customLogoImage, x, y, drawWidth, drawHeight);
+      } else {
+        drawKAILogoVector(ctx, x, y, drawWidth, drawHeight);
+      }
+    }
+
+    function drawFloatingLogoSticker(ctx, canvas, unit, data, fallbackX, fallbackY) {
+      if (!data.logoEnabled) return;
+      const aspect = getActiveLogoAspect();
+      const logoH = Math.round(unit * 2.2 * data.logoScale);
+      const logoW = Math.round(logoH * aspect);
+      const innerPadX = data.logoWhiteBg ? Math.round(unit * 0.45) : 0;
+      const innerPadY = data.logoWhiteBg ? Math.round(unit * 0.32) : 0;
+      const stickerW = logoW + (innerPadX * 2);
+      const stickerH = logoH + (innerPadY * 2);
+      const edgePad = Math.round(unit * 1.0);
+
+      let posX = fallbackX, posY = fallbackY;
+      if (data.logoPositionPreset === 'top-left') { posX = edgePad; posY = edgePad; }
+      else if (data.logoPositionPreset === 'top-center') { posX = Math.round((canvas.width - stickerW) / 2); posY = edgePad; }
+      else if (data.logoPositionPreset === 'top-right') { posX = canvas.width - stickerW - edgePad; posY = data.topBrandEnabled ? Math.round(unit * 3.8) : edgePad; }
+      else if (data.logoPositionPreset === 'bottom-right') { posX = canvas.width - stickerW - edgePad; posY = canvas.height - stickerH - edgePad; }
+      else if (data.logoPositionPreset === 'custom') {
+        posX = Math.round((data.logoCustomX / 100) * Math.max(10, canvas.width - stickerW));
+        posY = Math.round((data.logoCustomY / 100) * Math.max(10, canvas.height - stickerH));
+      }
+
+      ctx.save();
+      if (data.logoWhiteBg) {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(posX, posY, stickerW, stickerH, Math.round(unit * 0.35));
+        ctx.fill();
+      }
+      if (isLogoDragMode) {
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(posX - 2, posY - 2, stickerW + 4, stickerH + 4);
+      }
+      drawActiveLogo(ctx, posX + innerPadX, posY + innerPadY, logoW, logoH);
+      ctx.restore();
+    }
+
+    function drawGuillocheClockPattern(ctx, x, y, w, h) {
+      const cx = x + w / 2;
+      const cy = y + h / 2;
+      const dy = h * 1.04;
+      const step = Math.max(4.5, h * 0.095);
+      const stretchX = 1.28;
+      const maxR = Math.hypot(w * 0.72, h * 1.85);
+
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x, y, w, h);
+
+      ctx.strokeStyle = 'rgba(156, 163, 175, 0.24)';
+      ctx.lineWidth = Math.max(0.9, h * 0.013);
+
+      for (let r = step * 0.6; r <= maxR; r += step) {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - dy, r * stretchX, r, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + dy, r * stretchX, r, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawKAILogoVector(ctx, x, y, width, height) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(width / 230, height / 100);
+      ctx.transform(1, 0, -0.19, 1, 19, 0);
+
+      ctx.fillStyle = '#23286b';
+      ctx.beginPath();
+      ctx.moveTo(4, 4);
+      ctx.lineTo(35, 4);
+      ctx.lineTo(35, 43);
+      ctx.lineTo(74, 4);
+      ctx.lineTo(106, 4);
+      ctx.lineTo(59, 49);
+      ctx.lineTo(94, 96);
+      ctx.lineTo(62, 96);
+      ctx.lineTo(35, 57);
+      ctx.lineTo(35, 96);
+      ctx.lineTo(13, 96);
+      ctx.quadraticCurveTo(4, 96, 4, 86);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#eb6420';
+      ctx.beginPath();
+      ctx.moveTo(111, 14);
+      ctx.quadraticCurveTo(115, 4, 127, 4);
+      ctx.lineTo(148, 4);
+      ctx.lineTo(166, 96);
+      ctx.lineTo(136, 96);
+      ctx.lineTo(131, 75);
+      ctx.lineTo(116, 75);
+      ctx.lineTo(108, 96);
+      ctx.lineTo(77, 96);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#23286b';
+      ctx.beginPath();
+      ctx.moveTo(171, 4);
+      ctx.lineTo(192, 4);
+      ctx.quadraticCurveTo(204, 4, 204, 17);
+      ctx.lineTo(204, 96);
+      ctx.lineTo(171, 96);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(76, 94);
+      ctx.quadraticCurveTo(132, 54, 205, 22);
+      ctx.lineTo(205, 31);
+      ctx.quadraticCurveTo(140, 62, 95, 96);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#eb6420';
+      ctx.beginPath();
+      ctx.moveTo(114, 73);
+      ctx.quadraticCurveTo(156, 49, 205, 24);
+      ctx.lineTo(205, 28);
+      ctx.quadraticCurveTo(158, 54, 121, 76);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawVerifiedShieldIcon(ctx, centerX, centerY, radius, color = 'rgba(255,255,255,0.88)') {
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.8, radius * 0.22);
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI / 3) * i - Math.PI / 6;
+        if (i === 0) ctx.moveTo(radius * Math.cos(angle), radius * Math.sin(angle));
+        else ctx.lineTo(radius * Math.cos(angle), radius * Math.sin(angle));
+      }
+      ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-radius * 0.38, radius * 0.02); ctx.lineTo(-radius * 0.08, radius * 0.34); ctx.lineTo(radius * 0.42, -radius * 0.28); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBottomVerifiedFooter(ctx, x, y, fontSize, unit, codeStr) {
+      ctx.save();
+      ctx.font = `500 ${fontSize}px "Roboto Condensed", Roboto, sans-serif`;
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+      ctx.shadowBlur = 4;
+      const shieldR = Math.round(fontSize * 0.48);
+      const centerY = y + Math.round(fontSize * 0.52);
+      drawVerifiedShieldIcon(ctx, x + shieldR + 1, centerY, shieldR, 'rgba(255, 255, 255, 0.90)');
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${codeStr}  Timemark Verified`, x + (shieldR * 2) + Math.round(unit * 0.35), centerY);
+      ctx.restore();
+    }
+
+    function drawTopRightTimemarkBrand(ctx, canvasWidth, unit, subtitleText) {
+      ctx.save();
+      const rightPad = Math.round(unit * 1.15), topPad = Math.round(unit * 1.1);
+      const brandFontSize = Math.round(unit * 1.48), subFontSize = Math.round(unit * 0.96);
+      ctx.font = `700 ${brandFontSize}px Roboto, sans-serif`;
+      const timeW = ctx.measureText('Time').width, markW = ctx.measureText('mark').width;
+      const startX = canvasWidth - rightPad - (timeW + markW);
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)'; ctx.shadowBlur = 4;
+      ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+      ctx.fillStyle = '#f5a623'; ctx.fillText('Time', startX, topPad);
+      ctx.fillStyle = '#ffffff'; ctx.fillText('mark', startX + timeW, topPad);
+      ctx.font = `400 ${subFontSize}px Roboto, sans-serif`;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.90)'; ctx.textAlign = 'right';
+      ctx.fillText(subtitleText, canvasWidth - rightPad, topPad + Math.round(brandFontSize * 1.08));
+      ctx.restore();
+    }
+
+    function getTimemarkDates(dateStr) {
+      const dateObj = dateStr ? new Date(dateStr + 'T00:00:00') : new Date();
+      const fullDays = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const shortDays = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+      const fullMonths = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const dIdx = dateObj.getDay(), ddNum = dateObj.getDate();
+      const ddPad = String(ddNum).padStart(2, '0'), mmPad = String(dateObj.getMonth() + 1).padStart(2, '0'), yyyy = dateObj.getFullYear();
+      return {
+        tpl1Date: `${fullDays[dIdx]}, ${ddPad} ${fullMonths[dateObj.getMonth()]} ${yyyy}`,
+        tpl2Date: `${shortDays[dIdx]}, ${ddPad}/${mmPad}/${yyyy}`,
+        tpl3DateOnly: `${ddPad}/${mmPad}/${yyyy}`,
+        tpl3DayShort: shortDays[dIdx]
+      };
+    }
+
+    function wrapTextLines(ctx, text, maxWidth, fontStr) {
+      ctx.font = fontStr;
+      const words = (text || '').split(/\s+/);
+      const lines = [];
+      let current = words[0] || '';
+      for (let i = 1; i < words.length; i++) {
+        const test = current + ' ' + words[i];
+        if (ctx.measureText(test).width <= maxWidth) current = test;
+        else { lines.push(current); current = words[i]; }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function drawOutlinedPercentage(ctx, pctText, x, y, fontSize) {
+      ctx.save();
+      ctx.font = `900 ${fontSize}px "Roboto Condensed", Roboto, sans-serif`;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#111111'; ctx.lineWidth = Math.max(5, Math.round(fontSize * 0.22));
+      ctx.strokeText(pctText, x, y);
+      ctx.fillStyle = '#ffffff'; ctx.fillText(pctText, x, y);
+      ctx.restore();
+    }
+
+    function renderAllCanvases() { [0, 50, 100].forEach(pct => renderSingleCanvas(pct)); }
+
+    function renderSingleCanvas(pct) {
+      if (!slotLoaded[pct]) return;
+      const canvas = document.getElementById(`canvas${pct}`);
+      const ctx = canvas.getContext('2d');
+      const img = slotImages[pct];
+      canvas.width = img.width; canvas.height = img.height;
+      ctx.drawImage(img, 0, 0);
+
+      const tpl = document.getElementById('templateStyleInput').value || 'tpl1';
+      const rawCoord = document.getElementById('activeCoordInput').value.trim();
+      const parsedCoord = parseCoordinatePair(rawCoord);
+      const fontScale = parseFloat(document.getElementById('fontSizePresetInput').value) || 1.0;
+      const unit = Math.max(14, Math.round(Math.min(canvas.width, canvas.height) * 0.0255 * fontScale));
+
+      const gradH = Math.round(canvas.height * 0.45);
+      const bottomGrad = ctx.createLinearGradient(0, canvas.height - gradH, 0, canvas.height);
+      bottomGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      bottomGrad.addColorStop(1, 'rgba(0, 0, 0, 0.42)');
+      ctx.fillStyle = bottomGrad;
+      ctx.fillRect(0, canvas.height - gradH, canvas.width, gradH);
+
+      const renderOptions = {
+        pct,
+        timeStr: document.getElementById(`time${pct}Input`).value || '14:37',
+        tz: document.getElementById('tzInput').value || 'WIB',
+        dates: getTimemarkDates(document.getElementById('dateInput').value),
+        addressText: document.getElementById('activeAddressInput').value.trim(),
+        coordText: rawCoord.includes('°') ? rawCoord : toTimemarkDegreeString(parsedCoord.lat, parsedCoord.lng),
+        titleText: document.getElementById('activeTitleInput').value.trim() || 'Perawatan Rutin',
+        assetName: document.getElementById('activeAssetNameInput').value.trim() || '-',
+        codeStr: (document.getElementById(`code${pct}Input`).value || 'HX1M24NCRRYWN6').trim(),
+        showPctMode: document.getElementById('showPctOnAllInput').value,
+        prefixOption: document.getElementById('assetLabelPrefixInput').value,
+        logoEnabled: document.getElementById('logoEnabledInput').checked,
+        logoScale: (parseFloat(document.getElementById('logoScaleInput').value) || 100) / 100,
+        logoWhiteBg: document.getElementById('logoWhiteBgInput').checked,
+        logoOnTpl1: document.getElementById('logoOnTpl1Input').checked,
+        logoPositionPreset: document.getElementById('logoPositionPresetInput').value || 'template',
+        logoCustomX: parseFloat(document.getElementById('logoPosXInput').value) || 5,
+        logoCustomY: parseFloat(document.getElementById('logoPosYInput').value) || 5,
+        verifyEnabled: document.getElementById('verifyEnabledInput').checked,
+        topBrandEnabled: document.getElementById('topBrandEnabledInput').checked,
+        coordOnTpl3: document.getElementById('coordOnTpl3Input').checked,
+        tpl4Align: document.getElementById('tpl4AlignInput').value || 'right'
+      };
+
+      if (tpl === 'tpl1') renderTemplate1(ctx, canvas, unit, renderOptions);
+      else if (tpl === 'tpl2') renderTemplate2(ctx, canvas, unit, renderOptions);
+      else if (tpl === 'tpl3') renderTemplate3(ctx, canvas, unit, renderOptions);
+      else renderTemplate4Plain(ctx, canvas, unit, renderOptions);
+    }
+
+    function renderTemplate1(ctx, canvas, unit, data) {
+      if (data.topBrandEnabled) drawTopRightTimemarkBrand(ctx, canvas.width, unit, 'Foto 100% akurat');
+      if (data.verifyEnabled) {
+        ctx.save();
+        const verFontSize = Math.round(unit * 0.85);
+        ctx.font = `500 ${verFontSize}px "Roboto Condensed", Roboto, sans-serif`;
+        ctx.translate(canvas.width - Math.round(unit * 0.72), canvas.height - Math.round(unit * 14.5));
+        ctx.rotate(-Math.PI / 2);
+        drawVerifiedShieldIcon(ctx, 0, 0, Math.round(verFontSize * 0.56));
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(`${data.codeStr}  Timemark Verified`, Math.round(verFontSize * 0.85), 0);
+        ctx.restore();
+      }
+
+      const padLeft = Math.round(unit * 1.1), padBottom = Math.round(unit * 1.45);
+      const barWidth = Math.max(4, Math.round(unit * 0.18)), textStartX = padLeft + barWidth + Math.round(unit * 0.65);
+      const maxTextWidth = Math.round(canvas.width * 0.66);
+      const pctFontSize = Math.round(unit * 1.52), bodyFontSize = Math.round(unit * 1.26);
+      const lineHeight = Math.round(bodyFontSize * 1.30), sectionGap = Math.round(bodyFontSize * 0.58);
+      const fontStr = `400 ${bodyFontSize}px "Roboto Condensed", sans-serif`;
+      const assetPrefix = data.prefixOption === 'Catatan' ? 'Catatan:' : 'Aset:';
+
+      const dateAndTimeLine = `${data.dates.tpl1Date} ${data.timeStr}`;
+      const addrLines = wrapTextLines(ctx, data.addressText, maxTextWidth, fontStr);
+
+      ctx.font = fontStr;
+      const namaPrefixW = ctx.measureText('Nama:').width;
+      const namaContentLines = wrapTextLines(ctx, data.titleText, maxTextWidth - namaPrefixW, fontStr);
+      const asetLines = wrapTextLines(ctx, `${assetPrefix}${data.assetName}`, maxTextWidth, fontStr);
+
+      const totalBarSectionHeight = lineHeight + sectionGap + (addrLines.length * lineHeight) + sectionGap + lineHeight + sectionGap + (namaContentLines.length * lineHeight) + Math.round(bodyFontSize * 0.35) + (asetLines.length * lineHeight);
+      const barTopY = canvas.height - padBottom - totalBarSectionHeight;
+
+      let topAnchorY = barTopY;
+      if (data.showPctMode !== 'hide') {
+        const pctY = barTopY - Math.round(pctFontSize * 1.38);
+        drawOutlinedPercentage(ctx, `${data.pct}%`, padLeft - 2, pctY, pctFontSize);
+        topAnchorY = pctY;
+      }
+
+      if (data.logoEnabled && (data.logoOnTpl1 || data.logoPositionPreset !== 'template')) {
+        const stickerH = Math.round(unit * 2.8 * data.logoScale);
+        const defaultY = topAnchorY - stickerH - Math.round(unit * 0.45);
+        drawFloatingLogoSticker(ctx, canvas, unit, data, padLeft, defaultY);
+      }
+
+      ctx.fillStyle = '#f5a623';
+      ctx.fillRect(padLeft, barTopY + 4, barWidth, totalBarSectionHeight - 8);
+
+      ctx.save();
+      ctx.font = fontStr; ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'top';
+      ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 4;
+      let curY = barTopY;
+
+      ctx.fillText(dateAndTimeLine, textStartX, curY);
+      curY += lineHeight + sectionGap;
+
+      addrLines.forEach(l => { ctx.fillText(l, textStartX, curY); curY += lineHeight; });
+      curY += sectionGap;
+
+      ctx.fillText(data.coordText, textStartX, curY);
+      curY += lineHeight + sectionGap;
+
+      namaContentLines.forEach((l, idx) => {
+        if (idx === 0) ctx.fillText(`Nama:${l}`, textStartX, curY);
+        else ctx.fillText(l, textStartX + namaPrefixW, curY);
+        curY += lineHeight;
+      });
+      curY += Math.round(bodyFontSize * 0.35);
+
+      asetLines.forEach(l => { ctx.fillText(l, textStartX, curY); curY += lineHeight; });
+      ctx.restore();
+    }
+
+    function renderTemplate2(ctx, canvas, unit, data) {
+      if (data.topBrandEnabled) drawTopRightTimemarkBrand(ctx, canvas.width, unit, 'Kamera');
+      const padLeft = Math.round(unit * 0.95), padBottom = Math.round(unit * 0.95), maxTextWidth = Math.round(canvas.width * 0.65);
+      const bodyFontSize = Math.round(unit * 1.04), lineHeight = Math.round(bodyFontSize * 1.34);
+      const fontRegular = `400 ${bodyFontSize}px "Roboto Condensed", sans-serif`, fontBold = `700 ${bodyFontSize}px "Roboto Condensed", sans-serif`;
+      const assetPrefix = data.prefixOption === 'Catatan' ? 'Catatan:' : 'Aset:';
+      const addrLines = wrapTextLines(ctx, data.addressText, maxTextWidth, fontRegular);
+      const namaLines = wrapTextLines(ctx, `Nama: ${data.titleText}`, maxTextWidth, fontRegular);
+      const asetLines = wrapTextLines(ctx, `${assetPrefix} ${data.assetName}`, maxTextWidth, fontRegular);
+
+      const footerFontSize = Math.round(unit * 0.86), footerY = canvas.height - padBottom - footerFontSize;
+      const boxPadX = Math.round(unit * 0.65), boxPadY = Math.round(unit * 0.55), boxInnerGap = Math.round(bodyFontSize * 0.45);
+      const boxH = (namaLines.length * lineHeight) + boxInnerGap + (asetLines.length * lineHeight) + (boxPadY * 2);
+      ctx.font = fontRegular;
+      let maxBoxW = 0; [...namaLines, ...asetLines].forEach(l => { const w = ctx.measureText(l).width; if (w > maxBoxW) maxBoxW = w; });
+      const boxW = Math.max(maxBoxW + (boxPadX * 2.2), Math.round(unit * 15));
+      const boxTopY = (data.verifyEnabled ? (footerY - Math.round(unit * 0.65)) : (canvas.height - padBottom)) - boxH;
+
+      const sectionGap = Math.round(bodyFontSize * 0.38);
+      const yellowSectionH = lineHeight + sectionGap + (addrLines.length * lineHeight) + sectionGap + lineHeight;
+      const yellowTopY = boxTopY - Math.round(unit * 0.65) - yellowSectionH;
+
+      const badgeH = Math.round(unit * 3.35);
+      const badgeRadius = Math.round(badgeH * 0.21);
+      const clockFontSize = Math.round(badgeH * 0.68);
+      const clockFontStr = `600 ${clockFontSize}px Oswald, "Roboto Condensed", sans-serif`;
+
+      ctx.font = clockFontStr;
+      const clockTextW = ctx.measureText(data.timeStr).width;
+
+      const logoInsideBadge = data.logoEnabled && data.logoPositionPreset === 'template';
+      const padL = Math.round(badgeH * 0.26);
+      const gapToDiv = Math.round(badgeH * 0.22);
+      const slantDx = Math.round(badgeH * 0.17);
+
+      const divBottomX = padLeft + padL + clockTextW + gapToDiv;
+      const divTopX = divBottomX + slantDx;
+
+      const logoAspect = getActiveLogoAspect();
+      const logoDrawH = Math.round(Math.min(badgeH * 0.94, Math.max(badgeH * 0.40, badgeH * 0.68 * data.logoScale)));
+      const logoDrawW = Math.round(logoDrawH * logoAspect);
+      const padR = Math.round(badgeH * 0.20);
+      const logoX = divBottomX + Math.round(slantDx * 0.85) + Math.round(badgeH * 0.08);
+      const badgeTopY = yellowTopY - Math.round(unit * 0.65) - badgeH;
+      const logoY = badgeTopY + Math.round((badgeH - logoDrawH) / 2);
+
+      const badgeW = logoInsideBadge
+        ? ((logoX + logoDrawW + padR) - padLeft)
+        : (padL * 2 + clockTextW);
+
+      const clockBoxW = logoInsideBadge ? (divTopX - padLeft) : badgeW;
+
+      if (data.showPctMode === 'always') {
+        drawOutlinedPercentage(ctx, `${data.pct}%`, padLeft, badgeTopY - Math.round(unit * 1.8), Math.round(unit * 1.42));
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(padLeft, badgeTopY, badgeW, badgeH, badgeRadius);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      ctx.save();
+      ctx.clip();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(padLeft, badgeTopY);
+      ctx.lineTo(logoInsideBadge ? divTopX : (padLeft + badgeW), badgeTopY);
+      ctx.lineTo(logoInsideBadge ? divBottomX : (padLeft + badgeW), badgeTopY + badgeH);
+      ctx.lineTo(padLeft, badgeTopY + badgeH);
+      ctx.closePath();
+      ctx.clip();
+
+      drawGuillocheClockPattern(ctx, padLeft, badgeTopY, clockBoxW, badgeH);
+      ctx.restore();
+
+      ctx.font = clockFontStr;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      const clockLeftX = padLeft + padL;
+      const clockCenterY = badgeTopY + (badgeH * 0.52);
+      const numGrad = ctx.createLinearGradient(0, badgeTopY + badgeH * 0.16, 0, badgeTopY + badgeH * 0.84);
+      numGrad.addColorStop(0, '#0052cc');
+      numGrad.addColorStop(0.52, '#052563');
+      numGrad.addColorStop(0.88, '#020814');
+      numGrad.addColorStop(1, '#000000');
+      ctx.fillStyle = numGrad;
+      ctx.fillText(data.timeStr, clockLeftX, clockCenterY);
+
+      if (logoInsideBadge) {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.52)';
+        ctx.lineWidth = Math.max(1.5, badgeH * 0.022);
+        ctx.beginPath();
+        ctx.moveTo(divTopX, badgeTopY);
+        ctx.lineTo(divBottomX, badgeTopY + badgeH);
+        ctx.stroke();
+
+        drawActiveLogo(ctx, logoX, logoY, logoDrawW, logoDrawH);
+      }
+
+      ctx.restore();
+      ctx.restore();
+
+      if (data.logoEnabled && data.logoPositionPreset !== 'template') {
+        const stickerH = Math.round(unit * 2.8 * data.logoScale);
+        drawFloatingLogoSticker(ctx, canvas, unit, data, padLeft, badgeTopY - stickerH - Math.round(unit * 0.5));
+      }
+
+      const barWidth = Math.max(4, Math.round(unit * 0.18)), textStartX = padLeft + barWidth + Math.round(unit * 0.55);
+      ctx.fillStyle = '#f5a623'; ctx.fillRect(padLeft, yellowTopY + 3, barWidth, yellowSectionH - 6);
+
+      ctx.save();
+      ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4;
+      let curY = yellowTopY;
+      ctx.font = fontBold; ctx.fillText(data.dates.tpl2Date, textStartX, curY); curY += lineHeight + sectionGap;
+      ctx.font = fontRegular;
+      addrLines.forEach(l => { ctx.fillText(l, textStartX, curY); curY += lineHeight; }); curY += sectionGap;
+      ctx.fillText(data.coordText, textStartX, curY);
+      ctx.restore();
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)'; ctx.beginPath(); ctx.roundRect(padLeft, boxTopY, boxW, boxH, Math.round(unit * 0.32)); ctx.fill();
+      ctx.font = fontRegular; ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'top';
+      let boxCurY = boxTopY + boxPadY;
+      namaLines.forEach(l => { ctx.fillText(l, padLeft + boxPadX, boxCurY); boxCurY += lineHeight; }); boxCurY += boxInnerGap;
+      asetLines.forEach(l => { ctx.fillText(l, padLeft + boxPadX, boxCurY); boxCurY += lineHeight; });
+      ctx.restore();
+
+      if (data.verifyEnabled) {
+        drawBottomVerifiedFooter(ctx, padLeft, footerY, footerFontSize, unit, data.codeStr);
+      }
+    }
+
+    function renderTemplate3(ctx, canvas, unit, data) {
+      if (data.topBrandEnabled) drawTopRightTimemarkBrand(ctx, canvas.width, unit, 'Kamera');
+      const padLeft = Math.round(unit * 0.95), padBottom = Math.round(unit * 0.95), maxTextWidth = Math.round(canvas.width * 0.65);
+      const bodyFontSize = Math.round(unit * 1.06), lineHeight = Math.round(bodyFontSize * 1.32);
+      const fontRegular = `400 ${bodyFontSize}px "Roboto Condensed", sans-serif`;
+      const secondPrefix = data.prefixOption === 'Aset' ? 'Aset:' : 'Catatan:';
+      const addrLines = wrapTextLines(ctx, data.addressText, maxTextWidth, fontRegular);
+      if (data.coordOnTpl3 && data.coordText) addrLines.push(data.coordText);
+      const namaLines = wrapTextLines(ctx, `Nama: ${data.titleText}`, maxTextWidth, fontRegular);
+      const catLines = wrapTextLines(ctx, `${secondPrefix} ${data.assetName}`, maxTextWidth, fontRegular);
+
+      const footerFontSize = Math.round(unit * 0.86), footerY = canvas.height - padBottom - footerFontSize;
+      const boxPadX = Math.round(unit * 0.65), boxPadY = Math.round(unit * 0.55), boxInnerGap = Math.round(bodyFontSize * 0.42);
+      const boxH = (namaLines.length * lineHeight) + boxInnerGap + (catLines.length * lineHeight) + (boxPadY * 2);
+      ctx.font = fontRegular;
+      let maxBoxW = 0; [...namaLines, ...catLines].forEach(l => { const w = ctx.measureText(l).width; if (w > maxBoxW) maxBoxW = w; });
+      const boxW = Math.max(maxBoxW + (boxPadX * 2.2), Math.round(unit * 14.5));
+      const boxTopY = (data.verifyEnabled ? (footerY - Math.round(unit * 0.65)) : (canvas.height - padBottom)) - boxH;
+
+      const addrTopY = boxTopY - Math.round(unit * 0.55) - (addrLines.length * lineHeight);
+      const bigClockSize = Math.round(unit * 2.95), clockBlockH = Math.round(bigClockSize * 1.02);
+      const clockTopY = addrTopY - Math.round(unit * 0.48) - clockBlockH;
+
+      if (data.showPctMode === 'always') {
+        const pctTopOffset = data.logoEnabled ? Math.round(unit * 4.8) : Math.round(unit * 1.8);
+        drawOutlinedPercentage(ctx, `${data.pct}%`, padLeft, clockTopY - pctTopOffset, Math.round(unit * 1.42));
+      }
+
+      if (data.logoEnabled) {
+        const stickerH = Math.round(unit * 2.84 * data.logoScale);
+        const stickerTopY = clockTopY - Math.round(unit * 0.4) - stickerH;
+        drawFloatingLogoSticker(ctx, canvas, unit, data, padLeft, stickerTopY);
+      }
+
+      ctx.save();
+      ctx.font = `500 ${bigClockSize}px Oswald, sans-serif`; ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'top';
+      ctx.fillText(data.timeStr, padLeft, clockTopY - Math.round(bigClockSize * 0.1));
+      const clockW = ctx.measureText(data.timeStr).width;
+      const wibSize = Math.round(unit * 0.96);
+      ctx.font = `500 ${wibSize}px "Roboto Condensed", sans-serif`;
+      const wibX = padLeft + clockW + Math.round(unit * 0.35);
+      ctx.fillText(data.tz, wibX, clockTopY + clockBlockH - Math.round(wibSize * 1.15));
+      const vBarX = wibX + ctx.measureText(data.tz).width + Math.round(unit * 0.55);
+      ctx.fillStyle = '#f5a623'; ctx.fillRect(vBarX, clockTopY + 4, Math.max(4, Math.round(unit * 0.18)), clockBlockH - 8);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(data.dates.tpl3DateOnly, vBarX + 12, clockTopY + 4);
+      ctx.fillText(data.dates.tpl3DayShort, vBarX + 12, clockTopY + clockBlockH - Math.round(wibSize * 1.15));
+      ctx.restore();
+
+      ctx.save();
+      ctx.font = fontRegular; ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'top';
+      let curAddrY = addrTopY;
+      addrLines.forEach(l => { ctx.fillText(l, padLeft, curAddrY); curAddrY += lineHeight; });
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)'; ctx.beginPath(); ctx.roundRect(padLeft, boxTopY, boxW, boxH, Math.round(unit * 0.32)); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      let boxCurY = boxTopY + boxPadY;
+      namaLines.forEach(l => { ctx.fillText(l, padLeft + boxPadX, boxCurY); boxCurY += lineHeight; }); boxCurY += boxInnerGap;
+      catLines.forEach(l => { ctx.fillText(l, padLeft + boxPadX, boxCurY); boxCurY += lineHeight; });
+      ctx.restore();
+
+      if (data.verifyEnabled) {
+        drawBottomVerifiedFooter(ctx, padLeft, footerY, footerFontSize, unit, data.codeStr);
+      }
+    }
+
+    function renderTemplate4Plain(ctx, canvas, unit, data) {
+      const padX = Math.round(unit * 1.25);
+      const padBottom = Math.round(unit * 1.25);
+      const maxTextWidth = Math.round(canvas.width * 0.72);
+      const bodyFontSize = Math.round(unit * 1.18);
+      const dateFontSize = Math.round(unit * 1.32);
+      const lineHeight = Math.round(bodyFontSize * 1.36);
+
+      const fontRegular = `500 ${bodyFontSize}px Roboto, sans-serif`;
+      const fontBold = `700 ${dateFontSize}px Roboto, sans-serif`;
+
+      const dateTimeLine = `${data.dates.tpl1Date} ${data.timeStr} ${data.tz}`;
+      const addrLines = wrapTextLines(ctx, data.addressText, maxTextWidth, fontRegular);
+
+      const allLinesCount = 2 + addrLines.length;
+      const blockTopY = canvas.height - padBottom - (allLinesCount * lineHeight);
+
+      const alignRight = data.tpl4Align === 'right';
+      const anchorX = alignRight ? (canvas.width - padX) : padX;
+
+      if (data.showPctMode === 'always') {
+        const pctSize = Math.round(unit * 1.48);
+        const pctX = alignRight ? (canvas.width - padX - Math.round(unit * 3.5)) : padX;
+        drawOutlinedPercentage(ctx, `${data.pct}%`, pctX, blockTopY - Math.round(pctSize * 1.4), pctSize);
+      }
+
+      if (data.logoEnabled && (data.logoOnTpl1 || data.logoPositionPreset !== 'template')) {
+        const aspect = getActiveLogoAspect();
+        const logoH = Math.round(unit * 2.2 * data.logoScale);
+        const stickerW = Math.round(logoH * aspect) + (data.logoWhiteBg ? Math.round(unit * 0.9) : 0);
+        const stickerH = logoH + (data.logoWhiteBg ? Math.round(unit * 0.64) : 0);
+        const defX = alignRight ? (canvas.width - padX - stickerW) : padX;
+        drawFloatingLogoSticker(ctx, canvas, unit, data, defX, blockTopY - stickerH - Math.round(unit * 0.6));
+      }
+
+      ctx.save();
+      ctx.textAlign = alignRight ? 'right' : 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+      ctx.shadowBlur = 5;
+      ctx.shadowOffsetX = 1;
+      ctx.shadowOffsetY = 1;
+
+      let curY = blockTopY;
+      ctx.font = fontBold;
+      ctx.fillText(dateTimeLine, anchorX, curY);
+      curY += Math.round(dateFontSize * 1.35);
+
+      ctx.font = fontRegular;
+      ctx.fillText(data.coordText, anchorX, curY);
+      curY += lineHeight;
+
+      addrLines.forEach(line => {
+        ctx.fillText(line, anchorX, curY);
+        curY += lineHeight;
+      });
+      ctx.restore();
+    }
+
+    function sanitizeFilename(text) { return (text || 'Timemark').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 35); }
+
+    function getTargetFileName(pct) {
+      const assetClean = sanitizeFilename(document.getElementById('activeAssetNameInput').value);
+      const dateStr = document.getElementById('dateInput').value || 'Foto';
+      return `Timemark_${pct}persen_${assetClean}_${dateStr}.jpg`;
+    }
+
+    function openZoomModal(pct) {
+      const canvas = document.getElementById(`canvas${pct}`);
+      const fileName = getTargetFileName(pct);
+      document.getElementById('zoomModalBadge').textContent = `PROGRES ${pct}%`;
+      canvas.toBlob(function(blob) {
+        if (!blob) return;
+        const blobUrl = URL.createObjectURL(blob);
+        document.getElementById('zoomModalImg').src = blobUrl;
+        const directLink = document.getElementById('zoomDirectDownloadLink');
+        directLink.href = blobUrl;
+        directLink.download = fileName;
+        document.getElementById('zoomModal').classList.remove('hidden');
+      }, 'image/jpeg', 0.95);
+    }
+
+    function closeZoomModal() { document.getElementById('zoomModal').classList.add('hidden'); }
+
+    function downloadSingleImage(pct) {
+      const canvas = document.getElementById(`canvas${pct}`);
+      const fileName = getTargetFileName(pct);
+      if (canvas.toBlob) {
+        canvas.toBlob(function(blob) {
+          if (!blob) { openZoomModal(pct); return; }
+          try {
+            const blobUrl = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.style.display = 'none';
+            link.href = blobUrl;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            setTimeout(() => { document.body.removeChild(link); URL.revokeObjectURL(blobUrl); }, 3000);
+            showToast(`Mengunduh Foto ${pct}%...`, 'success');
+          } catch (err) { openZoomModal(pct); }
+        }, 'image/jpeg', 0.95);
+      } else { openZoomModal(pct); }
+    }
+
+    function shareOrOpenImage(pct) {
+      const canvas = document.getElementById(`canvas${pct}`);
+      const fileName = getTargetFileName(pct);
+      if (navigator.canShare && canvas.toBlob) {
+        canvas.toBlob(async function(blob) {
+          if (!blob) { openZoomModal(pct); return; }
+          const file = new File([blob], fileName, { type: 'image/jpeg' });
+          if (navigator.canShare({ files: [file] })) {
+            try { await navigator.share({ files: [file], title: `Timemark ${pct}%` }); return; }
+            catch (err) { if (err.name !== 'AbortError') openZoomModal(pct); return; }
+          }
+          openZoomModal(pct);
+        }, 'image/jpeg', 0.95);
+      } else { openZoomModal(pct); }
+    }
+
+    function downloadAllImages() {
+      [0, 50, 100].forEach((pct, idx) => { setTimeout(() => downloadSingleImage(pct), idx * 700); });
+    }
+
+    // Jika pengguna mengetik manual koordinat atau alamat, matikan pelacakan otomatis agar tidak tertimpa
+    ['activeCoordInput', 'activeAddressInput'].forEach(manualId => {
+      const el = document.getElementById(manualId);
+      if (el) {
+        el.addEventListener('input', () => {
+          if (gpsWatchId !== null) {
+            stopLiveGPSFollow(true);
+            showToast('Mode GPS otomatis dijeda karena Anda mengedit manual.', 'info');
+          }
+          setGpsModeBadge('Mode: Manual');
+          if (manualId === 'activeCoordInput') {
+            syncMapFromManualCoordInput();
+          }
+        });
+      }
+    });
+
+    const watchedIds = [
+      'activeTitleInput', 'activeAssetNameInput', 'activeCoordInput', 'activeAddressInput',
+      'assetLabelPrefixInput', 'dateInput', 'tzInput', 'time0Input', 'time50Input', 'time100Input',
+      'templateStyleInput', 'fontSizePresetInput', 'showPctOnAllInput', 'code0Input', 'code50Input',
+      'code100Input', 'logoWhiteBgInput', 'logoOnTpl1Input', 'topBrandEnabledInput', 'coordOnTpl3Input',
+      'tpl4AlignInput'
+    ];
+    watchedIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.addEventListener('input', renderAllCanvases); el.addEventListener('change', renderAllCanvases); }
+    });
+
+    window.onload = function() {
+      document.getElementById('changePassModal').classList.add('hidden');
+      document.getElementById('themeModal').classList.add('hidden');
+      document.getElementById('accountModal').classList.add('hidden');
+      document.getElementById('zoomModal').classList.add('hidden');
+
+      initIdleSettings();
+      setupIdleActivityListeners();
+      initAppTheme();
+      initAuthSystem();
+      setTodayDate();
+      initMap();
+      loadPresetsFromStorage();
+      loadSavedCustomLogo();
+      setupCanvasLogoDragEvents();
+      generateDefaultSamplePhotos();
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          updateLogoPreviewCanvas();
+          renderAllCanvases();
+        });
+      }
+    };
+  </script>
+</body>
+</html>
